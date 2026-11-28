@@ -1,10 +1,11 @@
 // 사용자 등록과 GitHub 팀 자동 등록 (MySQL 필요, GitHub API 는 가짜 fetch 로 대체)
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
+import bcrypt from "bcryptjs";
 import { getPool } from "@/lib/db";
 import { departmentCreateSchema, userCreateSchema, userUpdateSchema } from "@/domain/schemas";
 import { createDepartment } from "@/server/departments";
-import { createUser, updateUser } from "@/server/users";
+import { DEFAULT_PASSWORD, createUser, resetPassword, updateUser } from "@/server/users";
 
 if (!process.env.DATABASE_URL && fs.existsSync(".env")) {
   const m = fs.readFileSync(".env", "utf8").match(/^DATABASE_URL=(.+)$/m);
@@ -114,6 +115,24 @@ describe.skipIf(!process.env.DATABASE_URL)("사용자 · GitHub 팀 자동 등�
     await expect(createUser(userCreateSchema.parse({ empNo: "T9004", name: "중복", slackId: "U04ABCDEF" }))).rejects.toThrow("Slack ID");
     await expect(createUser(userCreateSchema.parse({ empNo: "T9005", name: "중복", gitId: "kim-test" }))).rejects.toThrow("Git ID");
     await expect(createUser(userCreateSchema.parse({ empNo: "T9006", name: "조직없음", deptCode: "NOPE" }))).rejects.toThrow("조직 코드");
+  });
+
+  it("등록하면 초기 암호 1234 가 들어가고, 초기화하면 다시 1234 로 돌아간다", async () => {
+    vi.stubEnv("CODESERVER_GITHUB_TOKEN", "");
+    const hashOf = async () => {
+      const [rows] = await getPool().query("SELECT password_hash FROM users WHERE emp_no = 'T9010'");
+      return (rows as { password_hash: string | null }[])[0].password_hash;
+    };
+    await createUser(userCreateSchema.parse({ empNo: "T9010", name: "암호" }));
+    const first = await hashOf();
+    expect(first && bcrypt.compareSync(DEFAULT_PASSWORD, first)).toBe(true);
+
+    await getPool().query("UPDATE users SET password_hash = 'changed' WHERE emp_no = 'T9010'");
+    await resetPassword("T9010");
+    const reset = await hashOf();
+    expect(reset && bcrypt.compareSync("1234", reset)).toBe(true);
+
+    await expect(resetPassword("T9999")).rejects.toThrow("T9999");
   });
 
   it("형식이 틀린 입력은 검증에서 막는다", () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import bcrypt from "bcryptjs";
 import type { PoolConnection } from "mysql2/promise";
 import { execute, query, withTransaction } from "@/lib/db";
 import { conflict, notFound } from "@/lib/errors";
@@ -78,13 +79,19 @@ function foreignKeyMessage(err: unknown): Error | null {
   return null;
 }
 
+/** 등록·초기화 때 넣는 로그인 암호. 화면 안내 문구도 이 값을 쓴다. */
+export const DEFAULT_PASSWORD = "1234";
+
+const hashPassword = (plain: string) => bcrypt.hash(plain, 10);
+
 export async function createUser(input: UserCreateInput, actor: string | null = null): Promise<User> {
   let user: User;
+  const passwordHash = await hashPassword(DEFAULT_PASSWORD);
   try {
     user = await withTransaction(async (conn) => {
       await execute(
-        "INSERT INTO users (emp_no, name, email, phone, slack_id, git_id, dept_code) VALUES (?, ?, ?, ?, ?, ?, ?)",
-        [input.empNo, input.name, input.email ?? null, input.phone ?? null, input.slackId ?? null, input.gitId ?? null, input.deptCode ?? null],
+        "INSERT INTO users (emp_no, name, email, phone, slack_id, git_id, dept_code, password_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [input.empNo, input.name, input.email ?? null, input.phone ?? null, input.slackId ?? null, input.gitId ?? null, input.deptCode ?? null, passwordHash],
         conn,
       );
       const created = await getUser(input.empNo, conn);
@@ -136,6 +143,14 @@ export async function updateUser(empNo: string, input: UserUpdateInput, actor: s
   }
   const changed = before.gitId !== after.gitId || before.deptCode !== after.deptCode || before.status !== after.status;
   return changed ? syncGitTeam(empNo) : getUser(empNo);
+}
+
+/** 로그인 암호를 초기 암호(DEFAULT_PASSWORD)로 되돌린다 */
+export async function resetPassword(empNo: string): Promise<User> {
+  const passwordHash = await hashPassword(DEFAULT_PASSWORD);
+  const res = await execute("UPDATE users SET password_hash = ? WHERE emp_no = ?", [passwordHash, empNo]);
+  if (res.affectedRows === 0) throw notFound(`사용자 ${empNo}`);
+  return getUser(empNo);
 }
 
 /**

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, Pencil, Plus, Power, RefreshCw, RotateCcw, Users } from "lucide-react";
+import { Copy, KeyRound, Pencil, Plus, Power, RefreshCw, RotateCcw, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/form/Button";
 import { DataTable, type Column } from "@/components/data/DataTable";
@@ -120,6 +120,22 @@ export function UsersView() {
     }
   }
 
+  async function resetPassword(u: User) {
+    const ok = await confirm({
+      title: `${u.name}(${u.empNo})의 로그인 암호를 초기화할까요?`,
+      message: "암호가 1234로 바뀝니다. 지금 쓰던 암호로는 더 이상 로그인할 수 없습니다.",
+      confirmLabel: "초기화",
+      tone: "danger",
+    });
+    if (!ok) return;
+    try {
+      await api.post<User>(`/api/users/${u.empNo}/password-reset`, {});
+      toast("success", `${u.name} 로그인 암호 초기화됨`, "새 암호: 1234");
+    } catch (e) {
+      toast("error", "로그인 암호를 초기화하지 못했습니다", e instanceof Error ? e.message : undefined);
+    }
+  }
+
   return (
     <div className="page">
       <PageHeader
@@ -149,6 +165,7 @@ export function UsersView() {
             { label: "이메일 복사", icon: <Copy size={15} />, disabled: !r.email, onSelect: () => copy("이메일", r.email) },
             { label: "Slack ID 복사", icon: <Copy size={15} />, disabled: !r.slackId, onSelect: () => copy("Slack ID", r.slackId) },
             { label: "GitHub 팀 다시 맞추기", icon: <RefreshCw size={15} />, disabled: !r.gitId, onSelect: () => retryGit(r) },
+            { label: "로그인 암호 초기화", icon: <KeyRound size={15} />, onSelect: () => resetPassword(r) },
             "separator",
             r.status === "ACTIVE"
               ? { label: "중단", icon: <Power size={15} />, tone: "danger", onSelect: () => setStatus(r, "DISABLED") }
