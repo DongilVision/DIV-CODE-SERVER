@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Building2, FolderKanban, GitCommitHorizontal, History, Plus, Share2, Tags } from "lucide-react";
+import { ArrowRight, Building2, ExternalLink, FolderKanban, GitCommitHorizontal, History, Plus, Share2, Tags } from "lucide-react";
 import type { ReactNode } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { useResource } from "@/lib/use-resource";
@@ -23,6 +23,20 @@ export function DashboardView() {
         <ErrorState message={error.message} onRetry={reload} />
       ) : (
         <>
+          <section className="card">
+            <header className="card__head">
+              <h2>
+                <Share2 size={17} /> 연동 시스템
+              </h2>
+              <span className="muted">누르면 그 시스템으로 이동합니다. 코드서버에 로그인돼 있으면 암호 없이 들어갑니다.</span>
+            </header>
+            <div className="system-grid">
+              {(data?.systems ?? []).map((s) => (
+                <SystemTile key={s.clientId} system={s} latest={data!.dataVersion} />
+              ))}
+            </div>
+          </section>
+
           <section className="stat-grid">
             <StatCard tone="version" icon={<GitCommitHorizontal size={18} />} label="데이터 버전" value={data ? `v${data.dataVersion}` : null} sub="자식 시스템 복제 기준" />
             <StatCard tone="navy" icon={<Building2 size={18} />} label="고객사" value={data?.customers.total} sub={data && `활성 ${data.customers.active}`} href="/customers" />
@@ -86,19 +100,6 @@ export function DashboardView() {
             </section>
           </div>
 
-          <section className="card">
-            <header className="card__head">
-              <h2>
-                <Share2 size={17} /> 연동 시스템
-              </h2>
-              <span className="muted">프로젝트 코드를 복제해 쓰는 시스템과 적용 버전</span>
-            </header>
-            <div className="system-grid">
-              {(data?.systems ?? []).map((s) => (
-                <SystemTile key={s.clientId} system={s} latest={data!.dataVersion} />
-              ))}
-            </div>
-          </section>
         </>
       )}
     </div>
@@ -139,10 +140,13 @@ function SystemTile({ system, latest }: { system: SystemReplica; latest: number 
   const v = system.appliedVersion;
   const state = v === null ? "never" : v >= latest ? "synced" : "behind";
   const text = state === "never" ? "아직 보고 없음" : state === "synced" ? "최신" : `${latest - v!}개 버전 뒤처짐`;
-  return (
-    <div className={`system-tile system-tile--${state}`}>
+  const body = (
+    <>
       <div className="system-tile__head">
-        <b>{system.name}</b>
+        <b>
+          {system.name}
+          {system.homeUrl && system.status === "ACTIVE" && <ExternalLink size={13} className="system-tile__go" aria-hidden />}
+        </b>
         <span className="mono subtle">{system.clientId}</span>
       </div>
       <div className="system-tile__state">
@@ -153,6 +157,19 @@ function SystemTile({ system, latest }: { system: SystemReplica; latest: number 
         적용 <span className="mono">{v === null ? "-" : `v${v}`}</span>
         {system.reportedAt && <> · {formatRelative(system.reportedAt)}</>}
       </div>
-    </div>
+    </>
+  );
+  const cls = `system-tile system-tile--${state}`;
+  if (system.status !== "ACTIVE" || !system.homeUrl) {
+    return (
+      <div className={`${cls} system-tile--off`} title={system.status !== "ACTIVE" ? "중단된 시스템" : "돌아갈 주소가 등록되지 않아 이동할 수 없습니다 (설정 › 연동 시스템)"}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <a href={system.homeUrl} className={`${cls} system-tile--link`} title={`${system.name} 열기 (${system.homeUrl})`}>
+      {body}
+    </a>
   );
 }

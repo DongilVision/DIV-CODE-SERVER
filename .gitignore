@@ -10,3 +10,5 @@ next-env.d.ts
 
 # SSO 서명 개인키 (SSO_PRIVATE_KEY_FILE 기본 위치)
 /data/
+deploy/.env
+deploy/data/

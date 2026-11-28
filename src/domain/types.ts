@@ -72,6 +72,8 @@ export interface SystemReplica {
   /** 아직 한 번도 보고하지 않았으면 null */
   appliedVersion: number | null;
   reportedAt: string | null;
+  /** 대시보드에서 누르면 갈 주소: 첫 번째 돌아갈 주소의 출처 (예: http://div.iptime.org:8080). 없으면 null */
+  homeUrl: string | null;
 }
 
 export type UserStatus = "ACTIVE" | "DISABLED";
@@ -114,6 +116,13 @@ export interface SessionUser {
 }
 
 /** 로그인 · SSO 유효기간 기본값 (docs/심플SSO설계.txt 5-7) */
+/** 대표 URL (GET /api/server-settings/public-url) */
+export interface PublicUrlSetting {
+  saved: string | null;
+  env: string | null;
+  effective: string | null;
+}
+
 export interface AuthSettings {
   ssoTokenTtlSec: number;
   idpSessionTtlMin: number;

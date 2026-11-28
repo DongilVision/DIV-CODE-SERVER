@@ -11,7 +11,8 @@ import { ACTOR_HEADER } from "@/server/auth/actor";
  */
 // /api/sso/connect: 연동 시스템이 CODESERVER_URL 만으로 공유 DB 접속 정보를 받는다 (보호는 MySQL 계정의 접속 IP 제한, server/sso/connect.ts)
 const OPEN = [/^\/login\/?$/, /^\/api\/auth\/(login|logout|me)$/, /^\/sso\//, /^\/api\/sso\/connect$/, /^\/api\/health$/, /^\/api\/sync\//];
-const SELF = [/^\/me\/?$/, /^\/api\/auth\//];
+// /api/auth/settings (유효기간) 는 관리자만 — 본인용은 me · logout 뿐
+const SELF = [/^\/me\/?$/, /^\/api\/auth\/(login|logout|me)$/];
 
 export async function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;

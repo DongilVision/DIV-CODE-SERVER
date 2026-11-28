@@ -1,6 +1,6 @@
 // 연동 시스템 하나의 공유 DB 계정을 만드는 SQL 을 찍는다 (docs/심플SSO설계.txt 5-8).
 // root 로 실행해야 하므로 SQL 을 화면에 내고, 사람이 확인한 뒤 root 로 넣는다.
-// 암호는 코드서버 비밀키(SECRET_KEY_FILE, 기본 ./data/secret.key)로 암호화해 systems.db_password_enc 에 넣는다.
+// 암호는 systems.db_password 에 그대로 넣는다 (보호는 계정의 접속 IP 제한).
 // 그래서 연동 시스템은 CODESERVER_URL 만 알면 GET /api/sso/connect 로 접속 정보를 받는다 (코드서버 저장소 폴더에서 실행할 것).
 //
 //   node scripts/sso-grant.mjs --client sys-builder --user sys_builder --host 192.168.2.54 > grant.sql
@@ -8,24 +8,7 @@
 //
 // 계정이 하는 일: 공유 뷰 읽기(shared_users · shared_customers · shared_projects · shared_sso_keys),
 // 그리고 자기 시스템 기록 뷰(sso_events_<user>) 에 SYSTEM_* 기록 쓰기. 표 권한은 없다 → 암호 해시를 볼 수 없다.
-import fs from "node:fs";
-import path from "node:path";
-import { createCipheriv, randomBytes } from "node:crypto";
-
-// src/server/crypto/secret-box.ts 와 같은 키 파일 · 같은 형식 ("v1:" + base64url(iv | tag | 암호문))
-function seal(plain) {
-  const file = path.resolve(process.env.SECRET_KEY_FILE || "data/secret.key");
-  if (!fs.existsSync(file)) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, randomBytes(32), { mode: 0o600 });
-  }
-  const key = fs.readFileSync(file);
-  if (key.length !== 32) throw new Error(`비밀키 파일이 32바이트가 아닙니다: ${file}`);
-  const iv = randomBytes(12);
-  const c = createCipheriv("aes-256-gcm", key, iv);
-  const enc = Buffer.concat([c.update(plain, "utf8"), c.final()]);
-  return "v1:" + Buffer.concat([iv, c.getAuthTag(), enc]).toString("base64url");
-}
+import { randomBytes } from "node:crypto";
 
 const args = Object.fromEntries(
   process.argv
@@ -77,7 +60,7 @@ GRANT SELECT ON \`${db}\`.shared_projects  TO ${account};
 GRANT SELECT ON \`${db}\`.shared_sso_keys  TO ${account};
 GRANT INSERT ON \`${db}\`.\`${logView}\` TO ${account};
 
--- 연동 시스템이 GET /api/sso/connect 로 받아 갈 접속 정보 (암호는 코드서버 비밀키로 암호화)
-UPDATE \`${db}\`.systems SET db_user = '${user}', db_host = '${host}', db_password_enc = '${seal(password)}' WHERE client_id = '${client}';
+-- 연동 시스템이 GET /api/sso/connect 로 받아 갈 접속 정보
+UPDATE \`${db}\`.systems SET db_user = '${user}', db_host = '${host}', db_password = '${password}' WHERE client_id = '${client}';
 `;
 process.stdout.write(sql);

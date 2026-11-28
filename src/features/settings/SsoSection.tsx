@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { KeyRound, Pencil, Save } from "lucide-react";
+import { Globe, KeyRound, Pencil, Save } from "lucide-react";
 import { Button } from "@/components/form/Button";
 import { TextField } from "@/components/form/Field";
 import { DataTable, type Column } from "@/components/data/DataTable";
@@ -9,7 +9,7 @@ import { StatusBadge } from "@/components/data/StatusBadge";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { api } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
-import type { AuthSettings, SystemSso } from "@/domain/types";
+import type { AuthSettings, PublicUrlSetting, SystemSso } from "@/domain/types";
 import { useApiAction } from "../useApiAction";
 import { SystemSsoDialog } from "./SystemSsoDialog";
 
@@ -27,6 +27,9 @@ export function SsoSection() {
   const [form, setForm] = useState({ ssoTokenTtlSec: "", idpSessionDays: "", systemSessionDays: "" });
   const [editing, setEditing] = useState<SystemSso | null>(null);
   const { run, pending, fieldErrors } = useApiAction();
+  const publicUrl = useResource<PublicUrlSetting>("/api/server-settings/public-url");
+  const [urlForm, setUrlForm] = useState("");
+  const urlAction = useApiAction();
   const { toast } = useFeedback();
 
   useEffect(() => {
@@ -39,6 +42,19 @@ export function SsoSection() {
       });
     }
   }, [settings.data]);
+
+  useEffect(() => {
+    if (publicUrl.data) setUrlForm(publicUrl.data.saved ?? "");
+  }, [publicUrl.data]);
+
+  async function saveUrl(e: FormEvent) {
+    e.preventDefault();
+    const saved = await urlAction.run(() => api.put<PublicUrlSetting>("/api/server-settings/public-url", { url: urlForm }));
+    if (saved) {
+      toast("success", "대표 URL 저장됨", saved.effective ? `SSO 토큰 발급자: ${saved.effective}` : "요청이 들어온 주소를 씁니다.");
+      void publicUrl.reload();
+    }
+  }
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -120,6 +136,31 @@ export function SsoSection() {
         <h2>로그인 · SSO</h2>
         <span className="muted">코드서버에 한 번 로그인하면 연동 시스템에 암호 없이 들어갑니다. 바꾼 유효기간은 새로 만드는 토큰 · 세션부터 적용됩니다.</span>
       </header>
+
+      <form className="form-grid" onSubmit={saveUrl}>
+        <TextField
+          label="대표 URL"
+          className="span-2"
+          value={urlForm}
+          onChange={(e) => setUrlForm(e.target.value)}
+          error={urlAction.fieldErrors.url}
+          placeholder={publicUrl.data?.env ?? "http://div.iptime.org:9000"}
+          hint={
+            "SSO 토큰의 발급자(iss). 연동 시스템의 CODESERVER_URL 과 같아야 한다. " +
+            (publicUrl.data?.saved
+              ? ""
+              : publicUrl.data?.env
+                ? `비우면 환경 변수 값 (${publicUrl.data.env})`
+                : "비우면 요청이 들어온 주소")
+          }
+          leading={<Globe size={15} />}
+        />
+        <div className="span-2" style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button variant="primary" type="submit" icon={<Save size={16} />} loading={urlAction.pending}>
+            대표 URL 저장
+          </Button>
+        </div>
+      </form>
 
       <form className="form-grid" onSubmit={save}>
         <TextField

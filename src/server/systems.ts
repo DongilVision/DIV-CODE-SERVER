@@ -11,21 +11,40 @@ interface Row {
   status: SystemReplica["status"];
   applied_version: number | null;
   reported_at: string | null;
+  redirect_uris: unknown;
+}
+
+/** 대시보드에서 앞에 놓는 시스템 (나머지는 등록 순) */
+const FIRST = ["sys-builder"];
+
+/** 첫 번째 돌아갈 주소의 출처 = 그 시스템 첫 화면 */
+function homeUrlOf(redirectUris: unknown): string | null {
+  const raw = typeof redirectUris === "string" ? JSON.parse(redirectUris) : redirectUris;
+  const first = Array.isArray(raw) ? raw.find((u): u is string => typeof u === "string") : undefined;
+  if (!first) return null;
+  try {
+    return new URL(first).origin;
+  } catch {
+    return null;
+  }
 }
 
 /** 연동 시스템과 각 시스템이 마지막으로 적용한 데이터 버전 */
 export async function listSystems(): Promise<SystemReplica[]> {
   const rows = await query<Row>(
-    `SELECT s.client_id, s.name, s.status, r.applied_version, r.reported_at
+    `SELECT s.client_id, s.name, s.status, s.redirect_uris, r.applied_version, r.reported_at
      FROM systems s LEFT JOIN replica_status r ON r.system_id = s.id
      ORDER BY s.id`,
   );
+  const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
+  rows.sort((a, b) => rank(a.client_id) - rank(b.client_id)); // 안정 정렬: 같은 순위는 등록 순
   return rows.map((r) => ({
     clientId: r.client_id,
     name: r.name,
     status: r.status,
     appliedVersion: r.applied_version === null ? null : Number(r.applied_version),
     reportedAt: r.reported_at,
+    homeUrl: homeUrlOf(r.redirect_uris),
   }));
 }
 
@@ -69,7 +88,7 @@ const toSso = (r: SsoRow): SystemSso => {
 };
 
 const SSO_SELECT =
-  "SELECT client_id, name, status, redirect_uris, sso_token_ttl_sec, session_ttl_min, db_user, db_host, db_password_enc IS NOT NULL AS db_ready FROM systems";
+  "SELECT client_id, name, status, redirect_uris, sso_token_ttl_sec, session_ttl_min, db_user, db_host, db_password IS NOT NULL AS db_ready FROM systems";
 
 export async function listSystemSso(): Promise<SystemSso[]> {
   return (await query<SsoRow>(`${SSO_SELECT} ORDER BY id`)).map(toSso);

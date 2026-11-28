@@ -1,5 +1,6 @@
 // 입력 검증 스키마 (API 요청 본문)
 import { z } from "zod";
+import { normalizePublicUrl } from "./public-url";
 import { SUFFIX_RE } from "./codes";
 import { normalizeBase } from "./url-rewrite";
 
@@ -180,7 +181,7 @@ export type UrlRewriteUpdateInput = z.infer<typeof urlRewriteUpdateSchema>;
 
 // 로그인 · SSO (docs/심플SSO설계.txt 5-1 · 5-7)
 export const loginSchema = z.object({
-  empNo: z.string().trim().toUpperCase().min(1, "사번을 입력하세요.").max(20),
+  email: z.string().trim().toLowerCase().min(1, "이메일을 입력하세요.").max(200),
   password: z.string().min(1, "암호를 입력하세요.").max(200),
 });
 
@@ -204,6 +205,19 @@ export const authSettingsSchema = z.object({
   systemSessionTtlMin: ttl("systemSessionTtlMin", "시스템 세션(분)").optional(),
 });
 export type AuthSettingsInput = z.infer<typeof authSettingsSchema>;
+
+/** 대표 URL: 빈 값이면 지운다. "div.iptime.org:9000" 처럼 http:// 없이 써도 된다 */
+export const publicUrlSchema = z.object({
+  url: z
+    .string()
+    .max(500)
+    .transform((v, ctx) => {
+      if (!v.trim()) return null;
+      const n = normalizePublicUrl(v);
+      if (!n) ctx.addIssue({ code: "custom", message: "대표 URL 은 http(s) 주소여야 합니다. 예) http://div.iptime.org:9000" });
+      return n;
+    }),
+});
 
 const redirectUri = z
   .string()

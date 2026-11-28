@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from "react";
 import type { SessionUser } from "@/domain/types";
 import { api } from "@/lib/api-client";
-import { Eye, EyeOff, KeyRound, LogIn, UserRound } from "lucide-react";
+import { safeNext } from "@/domain/next-target";
+import { Eye, EyeOff, KeyRound, LogIn, Mail } from "lucide-react";
 import { Button } from "@/components/form/Button";
 import { TextField } from "@/components/form/Field";
 import { BrandLogo } from "@/components/layout/BrandLogo";
@@ -11,16 +12,14 @@ import { useFeedback } from "@/components/feedback/FeedbackProvider";
 
 /** 로그인한 뒤 갈 곳: 코드서버 안의 주소만 (//다른사이트 로 보내지 않게). SSO 로 왔으면 /sso/authorize 로 돌아간다 */
 function nextTarget(user: SessionUser): string {
-  const next = new URLSearchParams(window.location.search).get("next") ?? "";
-  if (next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login")) return next;
-  return user.isAdmin ? "/" : "/me";
+  return safeNext(new URLSearchParams(window.location.search).get("next")) ?? (user.isAdmin ? "/" : "/me");
 }
 
 /**
  * 통합 로그인 화면 (docs/심플SSO설계.txt 5-1). 다른 시스템이 SSO 로 보낸 사람도 여기서 로그인한다.
  */
 export function LoginView() {
-  const [empNo, setEmpNo] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [pending, setPending] = useState(false);
@@ -32,7 +31,7 @@ export function LoginView() {
     setPending(true);
     setError("");
     try {
-      const user = await api.post<SessionUser>("/api/auth/login", { empNo, password });
+      const user = await api.post<SessionUser>("/api/auth/login", { email, password });
       // 전체 이동: /sso/authorize 같은 서버 주소도 다시 거치게
       window.location.assign(nextTarget(user));
     } catch (err) {
@@ -50,12 +49,8 @@ export function LoginView() {
           <span className="login__logo-plate">
             <BrandLogo height={64} />
           </span>
-          <h1>
-            하나의 계정으로
-            <br />
-            모든 사내 시스템에.
-          </h1>
-          <p>코드서버는 동일비전 사내 시스템의 로그인과 고객사·프로젝트 코드를 한곳에서 관리합니다.</p>
+          <h1>로그인시스템</h1>
+          <p>동일비전 사내 시스템의 로그인과 고객사·프로젝트 코드를 한곳에서 관리합니다.</p>
           <span className="login__dots">
             <i style={{ background: "var(--brand-red)" }} />
             <i style={{ background: "var(--brand-green)" }} />
@@ -70,13 +65,13 @@ export function LoginView() {
             <BrandLogo height={40} />
           </div>
           <h2>로그인</h2>
-          <p className="muted">사번과 통합 비밀번호를 입력하세요.</p>
+          <p className="muted">회사 이메일과 통합 비밀번호를 입력하세요.</p>
           {error && (
             <p className="login__error" role="alert">
               {error}
             </p>
           )}
-          <TextField label="사번" value={empNo} onChange={(e) => setEmpNo(e.target.value)} placeholder="E10234" autoComplete="username" required leading={<UserRound size={16} />} />
+          <TextField label="이메일" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@dongilvision.co.kr" autoComplete="username" required leading={<Mail size={16} />} />
           <TextField
             label="비밀번호"
             type={show ? "text" : "password"}

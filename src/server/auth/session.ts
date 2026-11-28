@@ -62,25 +62,29 @@ function toSessionUser(r: UserRow, hash: string): SessionUser {
   };
 }
 
-const BAD_LOGIN = "사번 또는 암호가 맞지 않습니다.";
+const BAD_LOGIN = "이메일 또는 암호가 맞지 않습니다.";
 
 /**
  * 사번 · 암호를 확인하고 세션을 만든다. 쿠키에 넣을 값(token)은 여기서만 보이고 DB 에는 해시만 남는다.
  */
-export async function login(empNoRaw: string, password: string, client: ClientInfo) {
-  const empNo = empNoRaw.trim().toUpperCase();
-  const key = `${client.ip ?? ""}|${empNo}`;
-  const base = { empNo, ip: client.ip, userAgent: client.userAgent };
+/** 로그인은 이메일 + 통합 암호 (이메일이 없는 사용자는 로그인할 수 없다) */
+export async function login(emailRaw: string, password: string, client: ClientInfo) {
+  const email = emailRaw.trim().toLowerCase();
+  const key = `${client.ip ?? ""}|${email}`;
+
+  const [row] = await query<UserRow & { password_hash: string | null }>(
+    "SELECT emp_no, name, email, dept_code, status, role, password_hash FROM users WHERE LOWER(email) = ?",
+    [email],
+  );
+  // 없는 이메일이면 사번이 없으므로 시도한 이메일을 detail 에 남긴다
+  const base = { empNo: row?.emp_no ?? null, ip: client.ip, userAgent: client.userAgent };
+  const tried = row ? undefined : { email: email.slice(0, 200) };
 
   if (recentFails(key).length >= FAIL_LIMIT) {
-    await recordSsoEvent({ ...base, event: "LOGIN", result: "FAIL", reason: "THROTTLED" });
+    await recordSsoEvent({ ...base, event: "LOGIN", result: "FAIL", reason: "THROTTLED", detail: tried });
     throw new AppError("여러 번 틀렸습니다. 1분 뒤에 다시 시도하세요.", 429, "THROTTLED");
   }
 
-  const [row] = await query<UserRow & { password_hash: string | null }>(
-    "SELECT emp_no, name, email, dept_code, status, role, password_hash FROM users WHERE emp_no = ?",
-    [empNo],
-  );
   let reason: string | null = null;
   if (!row) reason = "UNKNOWN_USER";
   else if (row.status !== "ACTIVE") reason = "DISABLED_USER";
@@ -88,8 +92,8 @@ export async function login(empNoRaw: string, password: string, client: ClientIn
 
   if (reason || !row) {
     recentFails(key).push(Date.now());
-    await recordSsoEvent({ ...base, event: "LOGIN", result: "FAIL", reason });
-    // 어느 쪽이 틀렸는지(없는 사번 · 중단 · 암호) 알려 주지 않는다
+    await recordSsoEvent({ ...base, event: "LOGIN", result: "FAIL", reason, detail: tried });
+    // 어느 쪽이 틀렸는지(없는 이메일 · 중단 · 암호) 알려 주지 않는다
     throw new AppError(BAD_LOGIN, 401, "BAD_LOGIN");
   }
   fails.delete(key);

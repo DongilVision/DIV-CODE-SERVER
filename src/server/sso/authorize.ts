@@ -6,16 +6,12 @@ import { getAuthSettings } from "@/server/auth/settings";
 import type { ClientInfo } from "@/server/auth/session";
 import { getSystemSso } from "@/server/systems";
 import { signJwt } from "./keys";
+import { issuer } from "@/server/public-url";
 
 export type AuthorizeResult =
   | { kind: "redirect"; location: string }
   | { kind: "login" }
   | { kind: "error"; status: number; message: string };
-
-/** 토큰의 iss = 코드서버 주소. CODESERVER_PUBLIC_URL 이 없으면 요청이 들어온 주소 */
-export function issuer(requestOrigin: string): string {
-  return (process.env.CODESERVER_PUBLIC_URL || requestOrigin).replace(/\/+$/, "");
-}
 
 /**
  * GET /sso/authorize 의 판단 (docs/심플SSO설계.txt 5-2).
@@ -47,7 +43,7 @@ export async function authorize(
   const now = Math.floor(Date.now() / 1000);
   const jti = randomBytes(16).toString("hex");
   const claims: Record<string, unknown> = {
-    iss: issuer(origin),
+    iss: await issuer(origin),
     aud: system.clientId,
     sub: user.empNo,
     name: user.name,

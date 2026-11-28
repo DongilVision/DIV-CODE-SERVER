@@ -1,0 +1,20 @@
+name: div_code_server
+# DB는 53서버(192.168.2.53:53306)의 codeserver 를 쓴다. 접속 정보는 deploy/.env (저장소에 넣지 않음)
+services:
+  app:
+    image: div_code_server:${VERSION:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: div_code_server
+    ports:
+      - "9000:9000"
+    environment:
+      PORT: 9000
+      SSO_PRIVATE_KEY_FILE: /app/data/sso/ed25519.pem
+    env_file:
+      - .env
+    volumes:
+      # SSO 서명 개인키. 잃어버리면 다시 발급해야 하므로 백업할 것
+      - ./data:/app/data
+    restart: unless-stopped
