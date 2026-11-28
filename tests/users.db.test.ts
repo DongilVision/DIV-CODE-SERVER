@@ -2,22 +2,20 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import bcrypt from "bcryptjs";
+import { TEST_DB } from "./test-db";
 import { getPool } from "@/lib/db";
 import { departmentCreateSchema, userCreateSchema, userUpdateSchema } from "@/domain/schemas";
 import { createDepartment } from "@/server/departments";
 import { DEFAULT_PASSWORD, createUser, resetPassword, updateUser } from "@/server/users";
+import { requireSyncToken } from "@/server/sync-auth";
 
-if (!process.env.DATABASE_URL && fs.existsSync(".env")) {
-  const m = fs.readFileSync(".env", "utf8").match(/^DATABASE_URL=(.+)$/m);
-  if (m) process.env.DATABASE_URL = m[1].trim();
-}
 
 interface Call {
   method: string;
   path: string;
 }
 
-describe.skipIf(!process.env.DATABASE_URL)("사용자 · GitHub 팀 자동 등록", () => {
+describe.skipIf(!TEST_DB)("사용자 · GitHub 팀 자동 등록", () => {
   const calls: Call[] = [];
 
   beforeAll(async () => {
@@ -133,6 +131,16 @@ describe.skipIf(!process.env.DATABASE_URL)("사용자 · GitHub 팀 자동 등�
     expect(reset && bcrypt.compareSync("1234", reset)).toBe(true);
 
     await expect(resetPassword("T9999")).rejects.toThrow("T9999");
+  });
+
+  it("CODESERVER_SYNC_TOKEN 을 설정하면 복제 API 는 같은 Bearer 토큰만 받는다", () => {
+    const req = (auth?: string) => new Request("http://x/api/sync/snapshot", { headers: auth ? { authorization: auth } : {} });
+    vi.stubEnv("CODESERVER_SYNC_TOKEN", "");
+    expect(() => requireSyncToken(req())).not.toThrow();
+    vi.stubEnv("CODESERVER_SYNC_TOKEN", "s3cret");
+    expect(() => requireSyncToken(req())).toThrow("토큰");
+    expect(() => requireSyncToken(req("Bearer nope"))).toThrow("토큰");
+    expect(() => requireSyncToken(req("Bearer s3cret"))).not.toThrow();
   });
 
   it("형식이 틀린 입력은 검증에서 막는다", () => {

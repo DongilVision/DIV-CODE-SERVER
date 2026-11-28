@@ -2,8 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, FolderKanban, LayoutDashboard, Network, Settings, Tags, Users, X } from "lucide-react";
+import { Building2, FolderKanban, LayoutDashboard, LogOut, Network, Settings, Tags, Users, X } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { useResource } from "@/lib/use-resource";
+import type { SessionUser } from "@/domain/types";
+import { logoutAndGo } from "@/features/auth/MeView";
 
 const NAV = [
   { href: "/", label: "대시보드", icon: LayoutDashboard },
@@ -16,6 +19,7 @@ const isActive = (path: string, href: string) => (href === "/" ? path === "/" : 
 
 export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const path = usePathname();
+  const { data: me } = useResource<SessionUser>("/api/auth/me");
   return (
     <>
       <div className={`sidebar-scrim${open ? " is-open" : ""}`} onClick={onClose} aria-hidden />
@@ -57,6 +61,17 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
           </Link>
         </nav>
 
+        {me && (
+          <div className="sidebar__user">
+            <span className="sidebar__user-name" title={`사번 ${me.empNo}`}>
+              <b>{me.name}</b>
+              <small className="mono">{me.empNo}</small>
+            </span>
+            <button className="sidebar__logout" onClick={() => logoutAndGo()} aria-label="로그아웃" title="로그아웃">
+              <LogOut size={16} />
+            </button>
+          </div>
+        )}
         <div className="sidebar__foot">
           <span className="brand-dots" aria-hidden>
             <i style={{ background: "var(--brand-red)" }} />

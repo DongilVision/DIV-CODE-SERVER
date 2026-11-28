@@ -6,6 +6,7 @@ import { createCustomer, updateCustomer } from "@/server/customers";
 import { createProject } from "@/server/projects";
 import { createDerivedCode } from "@/server/derived-codes";
 import { listChangesSince, currentVersion } from "@/server/changes";
+import { TEST_DB } from "./test-db";
 import { getPool } from "@/lib/db";
 import { customerCreateSchema, derivedCreateSchema, projectCreateSchema } from "@/domain/schemas";
 
@@ -14,11 +15,7 @@ const C = (v: unknown) => customerCreateSchema.parse(v);
 const P = (v: unknown) => projectCreateSchema.parse(v);
 const D = (v: unknown) => derivedCreateSchema.parse(v);
 
-if (!process.env.DATABASE_URL && fs.existsSync(".env")) {
-  const m = fs.readFileSync(".env", "utf8").match(/^DATABASE_URL=(.+)$/m);
-  if (m) process.env.DATABASE_URL = m[1].trim();
-}
-const hasDb = !!process.env.DATABASE_URL;
+const hasDb = !!TEST_DB;
 
 describe.skipIf(!hasDb)("코드 발급 (MySQL)", () => {
   // 테스트는 2099년 일련번호를 써서 실제 데이터 연도와 겹치지 않게 한다

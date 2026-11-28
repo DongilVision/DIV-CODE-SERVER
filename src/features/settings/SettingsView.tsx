@@ -6,6 +6,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { THEMES, type ThemeDef } from "@/components/theme/themes";
 import { UrlRewriteSection } from "./UrlRewriteSection";
+import { SsoSection } from "./SsoSection";
 
 export function SettingsView() {
   const { theme, setTheme } = useTheme();
@@ -39,6 +40,8 @@ export function SettingsView() {
           </div>
         ))}
       </section>
+
+      <SsoSection />
 
       <UrlRewriteSection />
     </div>

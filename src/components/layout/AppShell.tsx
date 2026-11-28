@@ -10,7 +10,7 @@ import { BrandLogo } from "./BrandLogo";
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  if (path === "/login") return <>{children}</>;
+  if (path === "/login" || path === "/me") return <>{children}</>;
 
   return (
     <div className="shell">

@@ -87,7 +87,20 @@ tests/                vitest 테스트
 이벤트 `payload` 는 항상 엔터티 전체 값이라 같은 이벤트를 두 번 적용해도 결과가 같습니다.
 등록된 연동 시스템: `sys-github`, `sys-cost`, `sys-note`, `sys-builder`.
 
-> 1단계에는 API 인증이 없습니다. OIDC 단계에서 관리자 로그인과 시스템별 Client Credentials 토큰으로 보호합니다.
+`CODESERVER_SYNC_TOKEN` 을 설정하면 `/api/sync/*` 는 `Authorization: Bearer <토큰>` 이 있어야 합니다 (개인정보가 들어 있으므로 운영에서는 설정).
+
+## 로그인 · SSO
+
+설계: [docs/심플SSO설계.txt](docs/심플SSO설계.txt) (발표 자료 `docs/심플SSO설계.pptx`).
+
+- 코드서버가 로그인을 맡습니다(`/login`, 세션 기본 14일). 관리 화면 · 관리 API 는 관리자만 쓰고(`users.role`, 처음 관리자는 `CODESERVER_ADMINS`),
+  관리자가 아니면 `/me`(로그인됨 · 로그아웃)만 봅니다. 문지기는 `src/proxy.ts`.
+- 연동 시스템은 `GET /sso/authorize?client_id=&redirect_uri=&state=` 로 보내고, 코드서버는 Ed25519 로 서명한 60초 · 1회용 토큰을 붙여 되돌려 보냅니다.
+  돌아갈 주소 · 유효기간은 [설정 › 로그인 · SSO] 에서. 모든 시스템 로그아웃은 `/sso/logout?return=`.
+- 연동 시스템은 데이터를 복제하지 않고 공유 뷰(`shared_users` · `shared_customers` · `shared_projects` · `shared_sso_keys`)를 직접 읽습니다.
+  계정은 `node scripts/sso-grant.mjs --client sys-builder --user sys_builder --host <서버 IP>` 가 찍는 SQL 을 root 로 넣어 만듭니다.
+  이 계정은 뷰 읽기와 자기 기록 뷰(`sso_events_<계정>`) 쓰기만 되고 암호 해시는 볼 수 없습니다. 운영 전에 MySQL 3306 을 그 서버 IP 에서만 받게 막으세요.
+- 로그인 · 토큰 발급 · 시스템 로그인 · 설정 변경은 `sso_events` 에 남습니다 (`GET /api/sso/events`).
 
 ## GitHub 팀 자동 등록
 

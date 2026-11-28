@@ -6,6 +6,7 @@ import { conflict, notFound } from "@/lib/errors";
 import type { User } from "@/domain/types";
 import type { UserCreateInput, UserUpdateInput } from "@/domain/schemas";
 import { recordChange } from "./changes";
+import { revokeUserSessions } from "./auth/session";
 import { teamSlugOf } from "./departments";
 import { addToTeam, removeFromTeam, type GitTeamResult } from "./integrations/github-team";
 
@@ -22,13 +23,14 @@ interface UserRow {
   dept_code: string | null;
   dept_name: string | null;
   status: User["status"];
+  role: User["role"];
   created_at: string;
   updated_at: string;
 }
 
 // 비밀번호 해시는 목록·화면으로 내보내지 않는다
 const SELECT = `SELECT u.emp_no, u.name, u.email, u.phone, u.slack_id, u.git_id, u.git_team_slug, u.git_team_status,
-                       u.git_team_message, u.dept_code, d.name AS dept_name, u.status, u.created_at, u.updated_at
+                       u.git_team_message, u.dept_code, d.name AS dept_name, u.status, u.role, u.created_at, u.updated_at
                 FROM users u LEFT JOIN departments d ON d.code = u.dept_code`;
 
 const toUser = (r: UserRow): User => ({
@@ -44,12 +46,13 @@ const toUser = (r: UserRow): User => ({
   deptCode: r.dept_code,
   deptName: r.dept_name,
   status: r.status,
+  role: r.role,
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
 
-/** 복제·변경 이력에는 외부 연동 진행 상태를 넣지 않는다 */
-const replicaPayload = ({ gitTeamSlug: _a, gitTeamStatus: _b, gitTeamMessage: _c, deptName: _d, ...u }: User) => u;
+/** 복제·변경 이력에는 외부 연동 진행 상태와 코드서버 권한(role)을 넣지 않는다 */
+const replicaPayload = ({ gitTeamSlug: _a, gitTeamStatus: _b, gitTeamMessage: _c, deptName: _d, role: _e, ...u }: User) => u;
 
 export async function listUsers(): Promise<User[]> {
   return (await query<UserRow>(`${SELECT} ORDER BY u.emp_no`)).map(toUser);
@@ -119,6 +122,7 @@ export async function updateUser(empNo: string, input: UserUpdateInput, actor: s
         git_id: input.gitId,
         dept_code: input.deptCode,
         status: input.status,
+        role: input.role,
       };
       const sets = Object.entries(fields).filter(([, v]) => v !== undefined);
       if (sets.length === 0) return [prev, prev] as const;
@@ -129,12 +133,17 @@ export async function updateUser(empNo: string, input: UserUpdateInput, actor: s
       );
       const next = await getUser(empNo, conn);
       const onlyStatus = sets.length === 1 && input.status !== undefined;
-      await recordChange(conn, "USER", empNo, onlyStatus ? "STATUS" : "UPDATE", replicaPayload(next), actor);
+      const onlyRole = sets.length === 1 && input.role !== undefined;
+      // 코드서버 권한만 바꾼 것은 자식 시스템에 알릴 일이 아니다
+      if (!onlyRole) await recordChange(conn, "USER", empNo, onlyStatus ? "STATUS" : "UPDATE", replicaPayload(next), actor);
       return [prev, next] as const;
     });
   } catch (err) {
     throw duplicateMessage(err) ?? foreignKeyMessage(err) ?? err;
   }
+
+  // 중단하면 코드서버 세션을 모두 끊는다 (자식 시스템은 공유 DB 로 1분 안에 따라 끊는다)
+  if (before.status === "ACTIVE" && after.status === "DISABLED") await revokeUserSessions(empNo, "DISABLED", actor);
 
   // Git ID 가 바뀌면 이전 계정을 이전 팀에서 먼저 뺀다
   if (before.gitId && before.gitTeamSlug && before.gitId !== after.gitId) {
@@ -146,11 +155,18 @@ export async function updateUser(empNo: string, input: UserUpdateInput, actor: s
 }
 
 /** 로그인 암호를 초기 암호(DEFAULT_PASSWORD)로 되돌린다 */
-export async function resetPassword(empNo: string): Promise<User> {
+export async function resetPassword(empNo: string, actor: string | null = null): Promise<User> {
   const passwordHash = await hashPassword(DEFAULT_PASSWORD);
-  const res = await execute("UPDATE users SET password_hash = ? WHERE emp_no = ?", [passwordHash, empNo]);
-  if (res.affectedRows === 0) throw notFound(`사용자 ${empNo}`);
-  return getUser(empNo);
+  return withTransaction(async (conn) => {
+    const res = await execute("UPDATE users SET password_hash = ? WHERE emp_no = ?", [passwordHash, empNo], conn);
+    if (res.affectedRows === 0) throw notFound(`사용자 ${empNo}`);
+    const user = await getUser(empNo, conn);
+    return user;
+  }).then(async (user) => {
+    // 초기화하면 지금 로그인돼 있는 세션도 끝낸다
+    await revokeUserSessions(empNo, "PASSWORD_RESET", actor);
+    return user;
+  });
 }
 
 /**

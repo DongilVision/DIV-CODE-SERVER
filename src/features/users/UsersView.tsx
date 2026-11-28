@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, KeyRound, Pencil, Plus, Power, RefreshCw, RotateCcw, Users } from "lucide-react";
+import { Copy, KeyRound, Pencil, Plus, Power, RefreshCw, RotateCcw, ShieldCheck, ShieldOff, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/form/Button";
 import { DataTable, type Column } from "@/components/data/DataTable";
@@ -12,7 +12,7 @@ import { useConfirm } from "@/components/overlay/ConfirmProvider";
 import { api } from "@/lib/api-client";
 import { copyText } from "@/lib/clipboard";
 import { useResource } from "@/lib/use-resource";
-import { GIT_TEAM_STATUS_LABEL, USER_STATUS_LABEL, type Department, type GitTeamStatus, type User, type UserStatus } from "@/domain/types";
+import { GIT_TEAM_STATUS_LABEL, USER_ROLE_LABEL, USER_STATUS_LABEL, type Department, type GitTeamStatus, type User, type UserRole, type UserStatus } from "@/domain/types";
 import { UserDialog } from "./UserDialog";
 import { ErrorState } from "../shared/ErrorState";
 
@@ -77,6 +77,16 @@ export function UsersView() {
         groupable: true,
       },
       {
+        key: "role",
+        header: "권한",
+        width: "90px",
+        value: (r) => r.role,
+        label: (v) => USER_ROLE_LABEL[v as UserRole] ?? String(v),
+        render: (r) => (r.role === "ADMIN" ? <span className="badge badge--accent">관리자</span> : <span className="subtle">일반</span>),
+        filter: "select",
+        groupable: true,
+      },
+      {
         key: "status",
         header: "상태",
         width: "90px",
@@ -120,10 +130,28 @@ export function UsersView() {
     }
   }
 
+  async function setRole(u: User, role: UserRole) {
+    if (role === "ADMIN") {
+      const ok = await confirm({
+        title: `${u.name}(${u.empNo})을(를) 코드서버 관리자로 지정할까요?`,
+        message: "사용자 · 고객사 · 프로젝트 · 설정을 모두 고칠 수 있게 됩니다. 다른 시스템의 권한은 바뀌지 않습니다.",
+        confirmLabel: "관리자 지정",
+      });
+      if (!ok) return;
+    }
+    try {
+      await api.patch<User>(`/api/users/${u.empNo}`, { role });
+      toast("success", `${u.name} ${USER_ROLE_LABEL[role]} 권한으로 바뀜`);
+      void reload();
+    } catch (e) {
+      toast("error", "권한을 바꾸지 못했습니다", e instanceof Error ? e.message : undefined);
+    }
+  }
+
   async function resetPassword(u: User) {
     const ok = await confirm({
       title: `${u.name}(${u.empNo})의 로그인 암호를 초기화할까요?`,
-      message: "암호가 1234로 바뀝니다. 지금 쓰던 암호로는 더 이상 로그인할 수 없습니다.",
+      message: "암호가 1234로 바뀌고, 지금 로그인돼 있는 코드서버 세션도 끝납니다.",
       confirmLabel: "초기화",
       tone: "danger",
     });
@@ -166,6 +194,9 @@ export function UsersView() {
             { label: "Slack ID 복사", icon: <Copy size={15} />, disabled: !r.slackId, onSelect: () => copy("Slack ID", r.slackId) },
             { label: "GitHub 팀 다시 맞추기", icon: <RefreshCw size={15} />, disabled: !r.gitId, onSelect: () => retryGit(r) },
             { label: "로그인 암호 초기화", icon: <KeyRound size={15} />, onSelect: () => resetPassword(r) },
+            r.role === "ADMIN"
+              ? { label: "관리자 해제", icon: <ShieldOff size={15} />, onSelect: () => setRole(r, "USER") }
+              : { label: "관리자 지정", icon: <ShieldCheck size={15} />, onSelect: () => setRole(r, "ADMIN") },
             "separator",
             r.status === "ACTIVE"
               ? { label: "중단", icon: <Power size={15} />, tone: "danger", onSelect: () => setStatus(r, "DISABLED") }

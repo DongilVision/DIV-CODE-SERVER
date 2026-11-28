@@ -28,7 +28,7 @@ export async function getSnapshot() {
     customers: customers.map(({ projectCount: _a, ...c }) => c),
     projects: projects.map(({ derivedCount: _a, customerName: _b, ...p }) => p),
     derivedCodes,
-    users: users.map(({ gitTeamSlug: _a, gitTeamStatus: _b, gitTeamMessage: _c, deptName: _d, ...u }) => u),
+    users: users.map(({ gitTeamSlug: _a, gitTeamStatus: _b, gitTeamMessage: _c, deptName: _d, role: _e, ...u }) => u),
     departments: departments.map(({ memberCount: _a, ...d }) => d),
     urlRewrites,
   };

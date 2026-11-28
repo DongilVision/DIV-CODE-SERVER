@@ -75,6 +75,7 @@ export interface SystemReplica {
 }
 
 export type UserStatus = "ACTIVE" | "DISABLED";
+export type UserRole = "USER" | "ADMIN";
 export type GitTeamStatus = "NONE" | "PENDING" | "ACTIVE" | "FAILED" | "SKIPPED" | "REMOVED";
 
 export interface User {
@@ -91,8 +92,48 @@ export interface User {
   deptCode: string | null;
   deptName: string | null;
   status: UserStatus;
+  /** 코드서버 관리 화면 권한 (다른 시스템 권한은 각 시스템이 정한다) */
+  role: UserRole;
   createdAt: string;
   updatedAt: string;
+}
+
+export const USER_ROLE_LABEL: Record<UserRole, string> = { USER: "일반", ADMIN: "관리자" };
+
+/** 로그인한 사용자 (코드서버 세션) */
+export interface SessionUser {
+  empNo: string;
+  name: string;
+  email: string | null;
+  deptCode: string | null;
+  role: UserRole;
+  /** role 이 ADMIN 이거나 CODESERVER_ADMINS 에 있는 사번 */
+  isAdmin: boolean;
+  /** 세션 해시 앞 16자 (SSO 기록 · 토큰 sid) */
+  sessionRef: string;
+}
+
+/** 로그인 · SSO 유효기간 기본값 (docs/심플SSO설계.txt 5-7) */
+export interface AuthSettings {
+  ssoTokenTtlSec: number;
+  idpSessionTtlMin: number;
+  systemSessionTtlMin: number;
+}
+
+/** 연동 시스템의 SSO 설정 */
+export interface SystemSso {
+  clientId: string;
+  name: string;
+  status: "ACTIVE" | "DISABLED";
+  redirectUris: string[];
+  /** null 이면 기본값 */
+  ssoTokenTtlSec: number | null;
+  sessionTtlMin: number | null;
+  dbUser: string | null;
+  /** DB 계정이 묶인 접속 IP */
+  dbHost: string | null;
+  /** 연동 시스템이 /api/sso/connect 로 받아 갈 암호가 등록돼 있는가 */
+  dbReady: boolean;
 }
 
 export const USER_STATUS_LABEL: Record<UserStatus, string> = { ACTIVE: "재직", DISABLED: "중단" };

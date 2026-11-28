@@ -121,6 +121,7 @@ export const userCreateSchema = z.object({
 
 export const userUpdateSchema = userCreateSchema.omit({ empNo: true }).partial().extend({
   status: z.enum(["ACTIVE", "DISABLED"]).optional(),
+  role: z.enum(["USER", "ADMIN"]).optional(),
 });
 
 export type UserCreateInput = z.infer<typeof userCreateSchema>;
@@ -176,3 +177,59 @@ export const urlRewriteUpdateSchema = z.object({
 
 export type UrlRewriteCreateInput = z.infer<typeof urlRewriteCreateSchema>;
 export type UrlRewriteUpdateInput = z.infer<typeof urlRewriteUpdateSchema>;
+
+// 로그인 · SSO (docs/심플SSO설계.txt 5-1 · 5-7)
+export const loginSchema = z.object({
+  empNo: z.string().trim().toUpperCase().min(1, "사번을 입력하세요.").max(20),
+  password: z.string().min(1, "암호를 입력하세요.").max(200),
+});
+
+/** 유효기간 허용 범위: 토큰 10초~5분, 세션 10분~30일 */
+export const TTL_LIMITS = {
+  ssoTokenTtlSec: [10, 300],
+  idpSessionTtlMin: [10, 43200],
+  systemSessionTtlMin: [10, 43200],
+} as const;
+
+const ttl = (key: keyof typeof TTL_LIMITS, label: string) =>
+  z
+    .number({ error: `${label}은(는) 숫자여야 합니다.` })
+    .int()
+    .min(TTL_LIMITS[key][0], `${label}은(는) ${TTL_LIMITS[key][0]} 이상이어야 합니다.`)
+    .max(TTL_LIMITS[key][1], `${label}은(는) ${TTL_LIMITS[key][1]} 이하여야 합니다.`);
+
+export const authSettingsSchema = z.object({
+  ssoTokenTtlSec: ttl("ssoTokenTtlSec", "SSO 토큰 유효기간(초)").optional(),
+  idpSessionTtlMin: ttl("idpSessionTtlMin", "코드서버 세션(분)").optional(),
+  systemSessionTtlMin: ttl("systemSessionTtlMin", "시스템 세션(분)").optional(),
+});
+export type AuthSettingsInput = z.infer<typeof authSettingsSchema>;
+
+const redirectUri = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((v) => {
+    try {
+      const u = new URL(v);
+      return (u.protocol === "http:" || u.protocol === "https:") && !u.hash;
+    } catch {
+      return false;
+    }
+  }, "돌아갈 주소는 http(s) 전체 주소여야 합니다. 예) http://192.168.2.54:8080/sso/callback");
+
+export const systemUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(100).optional(),
+  status: z.enum(["ACTIVE", "DISABLED"]).optional(),
+  redirectUris: z.array(redirectUri).max(20).optional(),
+  ssoTokenTtlSec: ttl("ssoTokenTtlSec", "SSO 토큰 유효기간(초)").nullable().optional(),
+  sessionTtlMin: ttl("systemSessionTtlMin", "시스템 세션(분)").nullable().optional(),
+  dbUser: z
+    .string()
+    .trim()
+    .regex(/^([a-z][a-z0-9_]{1,31})?$/, "DB 계정은 영문 소문자로 시작하는 소문자·숫자·_ 32자 이하입니다.")
+    .nullable()
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v || null)),
+});
+export type SystemUpdateInput = z.infer<typeof systemUpdateSchema>;
