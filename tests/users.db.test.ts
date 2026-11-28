@@ -1,0 +1,125 @@
+// 사용자 등록과 GitHub 팀 자동 등록 (MySQL 필요, GitHub API 는 가짜 fetch 로 대체)
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import { getPool } from "@/lib/db";
+import { departmentCreateSchema, userCreateSchema, userUpdateSchema } from "@/domain/schemas";
+import { createDepartment } from "@/server/departments";
+import { createUser, updateUser } from "@/server/users";
+
+if (!process.env.DATABASE_URL && fs.existsSync(".env")) {
+  const m = fs.readFileSync(".env", "utf8").match(/^DATABASE_URL=(.+)$/m);
+  if (m) process.env.DATABASE_URL = m[1].trim();
+}
+
+interface Call {
+  method: string;
+  path: string;
+}
+
+describe.skipIf(!process.env.DATABASE_URL)("사용자 · GitHub 팀 자동 등록", () => {
+  const calls: Call[] = [];
+
+  beforeAll(async () => {
+    const pool = getPool();
+    await pool.query("DELETE FROM users WHERE emp_no LIKE 'T9%'");
+    await pool.query("DELETE FROM departments WHERE code LIKE 'TD%'");
+    await createDepartment(departmentCreateSchema.parse({ code: "TD1", name: "테스트1팀", gitTeamSlug: "team-one" }));
+    await createDepartment(departmentCreateSchema.parse({ code: "TD2", name: "테스트2팀", gitTeamSlug: "team-two" }));
+    await createDepartment(departmentCreateSchema.parse({ code: "TD3", name: "팀 없음" }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    calls.length = 0;
+  });
+
+  afterAll(async () => {
+    await getPool().end();
+  });
+
+  function fakeGithub(state: "active" | "pending" = "active") {
+    vi.stubEnv("CODESERVER_GITHUB_TOKEN", "test-token");
+    vi.stubEnv("CODESERVER_GITHUB_ORG", "DongilVision");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit) => {
+        calls.push({ method: String(init.method), path: new URL(url).pathname });
+        return init.method === "PUT"
+          ? new Response(JSON.stringify({ state }), { status: 200 })
+          : new Response(null, { status: 204 });
+      }),
+    );
+  }
+
+  it("이메일·전화번호·Slack ID·Git ID 를 저장하고 조직 팀에 등록한다", async () => {
+    fakeGithub();
+    const u = await createUser(
+      userCreateSchema.parse({
+        empNo: "t9001",
+        name: "김테스트",
+        email: "Kim@DongilVision.com",
+        phone: "010-1234-5678",
+        slackId: "u04abcdef",
+        gitId: "kim-test",
+        deptCode: "TD1",
+      }),
+    );
+    expect(u).toMatchObject({
+      empNo: "T9001",
+      email: "kim@dongilvision.com",
+      phone: "010-1234-5678",
+      slackId: "U04ABCDEF",
+      gitId: "kim-test",
+      deptName: "테스트1팀",
+      gitTeamStatus: "ACTIVE",
+      gitTeamSlug: "team-one",
+    });
+    expect(calls).toEqual([{ method: "PUT", path: "/orgs/DongilVision/teams/team-one/memberships/kim-test" }]);
+  });
+
+  it("조직을 옮기면 이전 팀에서 빼고 새 팀에 넣는다", async () => {
+    fakeGithub("pending");
+    const u = await updateUser("T9001", userUpdateSchema.parse({ deptCode: "TD2" }));
+    expect(calls).toEqual([
+      { method: "DELETE", path: "/orgs/DongilVision/teams/team-one/memberships/kim-test" },
+      { method: "PUT", path: "/orgs/DongilVision/teams/team-two/memberships/kim-test" },
+    ]);
+    expect(u).toMatchObject({ gitTeamStatus: "PENDING", gitTeamSlug: "team-two" });
+  });
+
+  it("중단하면 팀에서 제외하고, 다시 재직하면 다시 넣는다", async () => {
+    fakeGithub();
+    const off = await updateUser("T9001", userUpdateSchema.parse({ status: "DISABLED" }));
+    expect(off).toMatchObject({ status: "DISABLED", gitTeamStatus: "REMOVED", gitTeamSlug: null });
+    const on = await updateUser("T9001", userUpdateSchema.parse({ status: "ACTIVE" }));
+    expect(on).toMatchObject({ gitTeamStatus: "ACTIVE", gitTeamSlug: "team-two" });
+    expect(calls.map((c) => c.method)).toEqual(["DELETE", "PUT"]);
+  });
+
+  it("팀이 없는 조직이거나 토큰이 없으면 호출하지 않고 이유를 남긴다", async () => {
+    fakeGithub();
+    const noTeam = await createUser(userCreateSchema.parse({ empNo: "T9002", name: "팀없음", gitId: "no-team", deptCode: "TD3" }));
+    expect(noTeam.gitTeamStatus).toBe("SKIPPED");
+    expect(calls).toEqual([]);
+
+    vi.unstubAllEnvs();
+    vi.stubEnv("CODESERVER_GITHUB_TOKEN", "");
+    const noToken = await createUser(userCreateSchema.parse({ empNo: "T9003", name: "토큰없음", gitId: "no-token", deptCode: "TD1" }));
+    expect(noToken.gitTeamStatus).toBe("SKIPPED");
+    expect(calls).toEqual([]);
+  });
+
+  it("Slack ID·Git ID 중복과 없는 조직은 알아보기 쉬운 오류로 막는다", async () => {
+    await expect(createUser(userCreateSchema.parse({ empNo: "T9004", name: "중복", slackId: "U04ABCDEF" }))).rejects.toThrow("Slack ID");
+    await expect(createUser(userCreateSchema.parse({ empNo: "T9005", name: "중복", gitId: "kim-test" }))).rejects.toThrow("Git ID");
+    await expect(createUser(userCreateSchema.parse({ empNo: "T9006", name: "조직없음", deptCode: "NOPE" }))).rejects.toThrow("조직 코드");
+  });
+
+  it("형식이 틀린 입력은 검증에서 막는다", () => {
+    expect(() => userCreateSchema.parse({ empNo: "T9", name: "x", slackId: "abc" })).toThrow("Slack ID");
+    expect(() => userCreateSchema.parse({ empNo: "T9", name: "x", phone: "전화" })).toThrow("전화번호");
+    expect(() => userCreateSchema.parse({ empNo: "T9", name: "x", email: "nope" })).toThrow("이메일");
+    expect(() => userCreateSchema.parse({ empNo: "T9", name: "x", gitId: "-bad-" })).toThrow("GitHub");
+  });
+});
