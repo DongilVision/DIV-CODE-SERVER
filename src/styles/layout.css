@@ -336,3 +336,27 @@
     font-size: var(--fs-xl);
   }
 }
+
+/* ---------- 메뉴 아이콘 (두톤: 활성일 때 면이 진해짐) ---------- */
+.sidebar__group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-icon {
+  flex: none;
+}
+
+.nav-icon .icon-duo {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.nav-item:hover .nav-icon .icon-duo {
+  opacity: 0.14;
+}
+
+.nav-item.is-active .nav-icon .icon-duo {
+  opacity: 0.26;
+}
