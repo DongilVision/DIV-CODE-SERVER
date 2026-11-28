@@ -1,0 +1,223 @@
+/* ===== 디자인 토큰 =====
+   테마 6종: 라이트 3 (navy, sky, green) / 다크 3 (graphite, midnight, forest)
+   포인트 색은 동일비전 로고(남색·빨강·초록·하늘색)에서 가져왔다.
+   컴포넌트는 아래 변수만 사용한다. */
+
+:root {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "D2Coding", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 32px;
+
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --sidebar-w: 248px;
+  --control-h: 36px;
+  --row-h: 46px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* 동일비전 로고 색 */
+  --brand-navy: #171c60;
+  --brand-red: #e70012;
+  --brand-green: #8fc320;
+  --brand-sky: #29a7e1;
+}
+
+/* ---------- 라이트: 네이비 (로고 남색) ---------- */
+:root,
+[data-theme="light-navy"] {
+  color-scheme: light;
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --surface-2: #f1f2f8;
+  --surface-3: #e7e9f3;
+  --border: #e1e4ee;
+  --border-strong: #c9cede;
+  --text: #141833;
+  --text-muted: #575e78;
+  --text-subtle: #8a93a3;
+  --accent: #232b8f;
+  --accent-strong: #1a2070;
+  --accent-soft: #e9ebfa;
+  --accent-contrast: #ffffff;
+  --success: #12805c;
+  --success-soft: #e3f6ee;
+  --warning: #a35f00;
+  --warning-soft: #fff3df;
+  --danger: #c8322d;
+  --danger-soft: #fdeceb;
+  --neutral-soft: #eef0f3;
+  --sidebar-bg: #fbfbfd;
+  --overlay: rgba(17, 22, 33, 0.38);
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08), 0 2px 4px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 18px 40px rgba(16, 24, 40, 0.16), 0 4px 10px rgba(16, 24, 40, 0.06);
+}
+
+/* ---------- 라이트: 스카이 (로고 하늘색) ---------- */
+[data-theme="light-sky"] {
+  color-scheme: light;
+  --bg: #edf3f7;
+  --surface: #fbfdfe;
+  --surface-2: #eff5f9;
+  --surface-3: #e0eaf1;
+  --border: #d7e3eb;
+  --border-strong: #bccdd9;
+  --text: #0f2230;
+  --text-muted: #4b6274;
+  --text-subtle: #7f95a5;
+  --accent: #1683bd;
+  --accent-strong: #0f6a9c;
+  --accent-soft: #e0f1fa;
+  --accent-contrast: #ffffff;
+  --success: #1c7c4f;
+  --success-soft: #e1f4e9;
+  --warning: #996100;
+  --warning-soft: #fbf0d9;
+  --danger: #bf3b36;
+  --danger-soft: #fbe9e7;
+  --neutral-soft: #e5edf2;
+  --sidebar-bg: #f5f9fb;
+  --overlay: rgba(8, 28, 42, 0.38);
+  --shadow-sm: 0 1px 2px rgba(10, 40, 45, 0.06);
+  --shadow-md: 0 4px 12px rgba(10, 40, 45, 0.08);
+  --shadow-lg: 0 18px 40px rgba(10, 40, 45, 0.16);
+}
+
+/* ---------- 라이트: 그린 (로고 초록) ---------- */
+[data-theme="light-green"] {
+  color-scheme: light;
+  --bg: #f3f5ef;
+  --surface: #fefefb;
+  --surface-2: #f3f5ec;
+  --surface-3: #e6eadc;
+  --border: #e0e5d4;
+  --border-strong: #c8d0b6;
+  --text: #1b2312;
+  --text-muted: #58634a;
+  --text-subtle: #8a9479;
+  --accent: #4f8a0b;
+  --accent-strong: #3e6e07;
+  --accent-soft: #edf6dc;
+  --accent-contrast: #ffffff;
+  --success: #2f7d3a;
+  --success-soft: #e4f3e4;
+  --warning: #9a6400;
+  --warning-soft: #fbefd5;
+  --danger: #b3302a;
+  --danger-soft: #f9e6e2;
+  --neutral-soft: #eceee4;
+  --sidebar-bg: #f9faf5;
+  --overlay: rgba(24, 32, 12, 0.36);
+  --shadow-sm: 0 1px 2px rgba(60, 40, 20, 0.06);
+  --shadow-md: 0 4px 12px rgba(60, 40, 20, 0.09);
+  --shadow-lg: 0 18px 40px rgba(60, 40, 20, 0.17);
+}
+
+/* ---------- 다크: 그래파이트 (남색 계열 포인트) ---------- */
+[data-theme="dark-graphite"] {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #171a20;
+  --surface-2: #1d2128;
+  --surface-3: #262b34;
+  --border: #272c35;
+  --border-strong: #363c48;
+  --text: #e7e9ee;
+  --text-muted: #a1a9b8;
+  --text-subtle: #6f7887;
+  --accent: #7f89ff;
+  --accent-strong: #a0a8ff;
+  --accent-soft: rgba(127, 137, 255, 0.15);
+  --accent-contrast: #0c1022;
+  --success: #4ccf96;
+  --success-soft: rgba(76, 207, 150, 0.13);
+  --warning: #f0b44c;
+  --warning-soft: rgba(240, 180, 76, 0.13);
+  --danger: #ff7a72;
+  --danger-soft: rgba(255, 122, 114, 0.13);
+  --neutral-soft: rgba(255, 255, 255, 0.06);
+  --sidebar-bg: #121419;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- 다크: 미드나이트 (남색 바탕 + 하늘색) ---------- */
+[data-theme="dark-midnight"] {
+  color-scheme: dark;
+  --bg: #0a0d24;
+  --surface: #11153a;
+  --surface-2: #161b45;
+  --surface-3: #1e2454;
+  --border: #1e2450;
+  --border-strong: #2d356b;
+  --text: #e8eaf7;
+  --text-muted: #a3a9cc;
+  --text-subtle: #6b7299;
+  --accent: #3eb5ec;
+  --accent-strong: #6cc8f2;
+  --accent-soft: rgba(62, 181, 236, 0.15);
+  --accent-contrast: #03141e;
+  --success: #5fd3a5;
+  --success-soft: rgba(95, 211, 165, 0.13);
+  --warning: #f5c46a;
+  --warning-soft: rgba(245, 196, 106, 0.13);
+  --danger: #ff8597;
+  --danger-soft: rgba(255, 133, 151, 0.14);
+  --neutral-soft: rgba(255, 255, 255, 0.06);
+  --sidebar-bg: #0c0f2c;
+  --overlay: rgba(2, 4, 12, 0.62);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- 다크: 포레스트 (초록 포인트) ---------- */
+[data-theme="dark-forest"] {
+  color-scheme: dark;
+  --bg: #0b110f;
+  --surface: #131b18;
+  --surface-2: #18221e;
+  --surface-3: #1f2c27;
+  --border: #1f2b26;
+  --border-strong: #2d3d36;
+  --text: #e3ece7;
+  --text-muted: #9fb2a8;
+  --text-subtle: #6a7d73;
+  --accent: #9ccf3a;
+  --accent-strong: #b5df64;
+  --accent-soft: rgba(156, 207, 58, 0.14);
+  --accent-contrast: #0f1a02;
+  --success: #4fd18b;
+  --success-soft: rgba(79, 209, 139, 0.13);
+  --warning: #e9b949;
+  --warning-soft: rgba(233, 185, 73, 0.13);
+  --danger: #f87f72;
+  --danger-soft: rgba(248, 127, 114, 0.13);
+  --neutral-soft: rgba(255, 255, 255, 0.06);
+  --sidebar-bg: #0e1513;
+  --overlay: rgba(0, 4, 2, 0.62);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 22px 50px rgba(0, 0, 0, 0.65);
+}

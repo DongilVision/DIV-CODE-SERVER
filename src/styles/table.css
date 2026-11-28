@@ -1,0 +1,342 @@
+/* ===== 데이터 테이블 ===== */
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  /* 필터·그룹 팝오버가 잘리지 않도록 카드 자체는 overflow 를 열어 둔다 */
+}
+
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table-toolbar__end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.table-count {
+  font-size: var(--fs-sm);
+  color: var(--text-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.table-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  width: min(320px, 100%);
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-subtle);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.table-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.table-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+.table-search input::placeholder {
+  color: var(--text-subtle);
+}
+
+.table-search button {
+  display: inline-flex;
+  border: 0;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  border-radius: 50%;
+  padding: 3px;
+  cursor: pointer;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.chip-btn:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.chip-btn.is-active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--accent-soft);
+}
+
+.chip-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.chip-btn__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 11px;
+}
+
+.filter-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.filter-panel__group + .filter-panel__group {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.filter-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px 6px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.filter-panel__head button {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-panel__options {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.filter-chip b {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.filter-chip button {
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  color: var(--text-subtle);
+  padding: 3px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.filter-chip button:hover {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--fs-md);
+}
+
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.th-sort:hover {
+  color: var(--text);
+  background: var(--surface-3);
+}
+
+.th-sort.is-active {
+  color: var(--accent);
+}
+
+.th-sort__idle {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.th-sort:hover .th-sort__idle,
+.th-sort:focus-visible .th-sort__idle {
+  opacity: 0.7;
+}
+
+.table tbody td {
+  height: var(--row-h);
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 360px;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr {
+  transition: background 0.1s;
+}
+
+.table tbody tr:hover:not(.group-row):not(.is-skeleton) {
+  background: var(--surface-2);
+}
+
+.table tbody tr.is-clickable {
+  cursor: pointer;
+}
+
+.table tbody tr.is-clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.group-row td {
+  height: 38px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  cursor: pointer;
+  user-select: none;
+}
+
+.group-row__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+
+.group-row__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text-muted);
+}
+
+.table-empty {
+  padding: 0 !important;
+  height: auto !important;
+  white-space: normal !important;
+}
+
+.table-empty:not(:has(.empty-state)) {
+  padding: var(--space-8) !important;
+  text-align: center;
+  color: var(--text-subtle);
+}
+
+@media (max-width: 640px) {
+  .table-search {
+    width: 100%;
+  }
+
+  .table-toolbar__end {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
