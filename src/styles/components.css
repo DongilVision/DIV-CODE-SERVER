@@ -1978,6 +1978,14 @@ a.system-tile--link:hover .system-tile__go {
   outline-offset: 2px;
 }
 
+.memo-card.is-fixed {
+  cursor: pointer;
+}
+
+.memo-page .page-header__actions {
+  align-items: center;
+}
+
 .memo-card.is-dragging {
   opacity: 0.4;
   cursor: grabbing;

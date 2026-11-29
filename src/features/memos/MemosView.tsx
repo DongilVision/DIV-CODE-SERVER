@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type DragEvent, type KeyboardEvent } from "react";
+import { useEffect, useState, type DragEvent, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, FolderKanban, GripVertical, Plus, Star } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/form/Button";
@@ -8,7 +8,10 @@ import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { api } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
 import type { Memo } from "@/domain/types";
-import { MEMO_PAGE_SIZE, moveItem } from "@/domain/memos";
+import { MEMO_PAGE_SIZE, MEMO_SORTS, moveItem, sortMemos, type MemoSort } from "@/domain/memos";
+import { SegmentedControl } from "@/components/form/SegmentedControl";
+
+const SORT_KEY = "cs.memos.sort";
 import { ErrorState } from "../shared/ErrorState";
 import { MemoDialog } from "./MemoDialog";
 
@@ -21,11 +24,27 @@ export function MemosView() {
   const [dialog, setDialog] = useState<{ open: boolean; memo: Memo | null }>({ open: false, memo: null });
   const { toast } = useFeedback();
 
+  const [sort, setSortState] = useState<MemoSort>("manual");
+  const manual = sort === "manual";
+
+  // 고른 정렬은 이 브라우저에 기억한다
+  useEffect(() => {
+    const saved = window.localStorage.getItem(SORT_KEY) as MemoSort | null;
+    if (saved && MEMO_SORTS.some((o) => o.value === saved)) setSortState(saved);
+  }, []);
+  function setSort(next: MemoSort) {
+    setSortState(next);
+    setPage(0);
+    window.localStorage.setItem(SORT_KEY, next);
+  }
+
   const memos = data ?? [];
+  // 화면에 보이는 순서. 직접 정렬일 때만 끌어서 옮길 수 있다 (그때는 memos 와 같은 순서)
+  const shown = sortMemos(memos, sort);
   const pageCount = Math.max(1, Math.ceil(memos.length / MEMO_PAGE_SIZE));
   const cur = Math.min(page, pageCount - 1);
   const start = cur * MEMO_PAGE_SIZE;
-  const visible = memos.slice(start, start + MEMO_PAGE_SIZE);
+  const visible = shown.slice(start, start + MEMO_PAGE_SIZE);
   const empty = MEMO_PAGE_SIZE - visible.length;
 
   async function saveOrder(next: Memo[]) {
@@ -76,7 +95,7 @@ export function MemosView() {
   // 키보드: Alt + ← → ↑ ↓ 로 한 칸 / 한 줄 옮긴다
   function onCardKey(e: KeyboardEvent, m: Memo, index: number) {
     if (e.key === "Enter") return setDialog({ open: true, memo: m });
-    if (!e.altKey) return;
+    if (!e.altKey || !manual) return;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -4, ArrowDown: 4 }[e.key];
     if (!step) return;
     e.preventDefault();
@@ -89,11 +108,18 @@ export function MemosView() {
     <div className="page memo-page">
       <PageHeader
         title="메모카드"
-        description="나만 보는 메모입니다. 카드를 끌어서 위치를 바꾸세요 (키보드: Alt + 방향키)."
+        description={
+          manual
+            ? "나만 보는 메모입니다. 카드를 끌어서 위치를 바꾸세요 (키보드: Alt + 방향키)."
+            : `${MEMO_SORTS.find((o) => o.value === sort)?.label} 순으로 보는 중입니다. 위치를 바꾸려면 [직접] 을 고르세요.`
+        }
         actions={
-          <Button variant="primary" icon={<Plus size={16} />} onClick={() => setDialog({ open: true, memo: null })}>
-            새 메모
-          </Button>
+          <>
+            <SegmentedControl<MemoSort> ariaLabel="정렬" value={sort} options={MEMO_SORTS} onChange={setSort} />
+            <Button variant="primary" icon={<Plus size={16} />} onClick={() => setDialog({ open: true, memo: null })}>
+              새 메모
+            </Button>
+          </>
         }
       />
 
@@ -112,12 +138,13 @@ export function MemosView() {
                       className={[
                         "memo-card",
                         `memo-card--${m.priority.toLowerCase()}`,
+                        !manual && "is-fixed",
                         dragId === m.id && "is-dragging",
                         overKey === `m${m.id}` && dragId !== m.id && "is-over",
                       ]
                         .filter(Boolean)
                         .join(" ")}
-                      draggable
+                      draggable={manual}
                       tabIndex={0}
                       aria-label={`${m.priority} ${m.title}, 완료율 ${m.progress}%${m.starred ? " (별표)" : ""}`}
                       onDragStart={(e) => {
@@ -129,12 +156,12 @@ export function MemosView() {
                         setDragId(null);
                         setOverKey(null);
                       }}
-                      {...dragProps(`m${m.id}`, () => dragId !== null && moveTo(dragId, index))}
+                      {...(manual ? dragProps(`m${m.id}`, () => dragId !== null && moveTo(dragId, index)) : {})}
                       onClick={() => setDialog({ open: true, memo: m })}
                       onKeyDown={(e) => onCardKey(e, m, index)}
                     >
                       <header className="memo-card__head">
-                        <GripVertical size={14} className="memo-card__grip" aria-hidden />
+                        {manual && <GripVertical size={14} className="memo-card__grip" aria-hidden />}
                         <span className={`memo-prio memo-prio--${m.priority.toLowerCase()}`} title={`우선순위 ${m.priority}`}>
                           {m.priority}
                         </span>

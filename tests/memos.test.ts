@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MEMO_PAGE_SIZE, moveItem } from "@/domain/memos";
+import { MEMO_PAGE_SIZE, moveItem, sortMemos } from "@/domain/memos";
 import { memoCreateSchema, memoUpdateSchema } from "@/domain/schemas";
 
 describe("메모카드", () => {
@@ -23,5 +23,20 @@ describe("메모카드", () => {
     expect(() => memoUpdateSchema.parse({ projectCode: "X1" })).toThrow("프로젝트 코드");
     expect(() => memoCreateSchema.parse({ title: "x", priority: "D" })).toThrow("S · A · B · C");
     expect(() => memoCreateSchema.parse({ title: "  " })).toThrow("제목");
+  });
+
+  it("정렬: 같은 값끼리는 직접 정한 순서를 지킨다", () => {
+    const l = [
+      { id: 1, priority: "B", progress: 40, starred: false },
+      { id: 2, priority: "S", progress: 100, starred: true },
+      { id: 3, priority: "C", progress: 0, starred: false },
+      { id: 4, priority: "S", progress: 40, starred: true },
+    ];
+    const ids = (s: Parameters<typeof sortMemos>[1]) => sortMemos(l, s).map((m) => m.id);
+    expect(ids("manual")).toEqual([1, 2, 3, 4]);
+    expect(ids("priority")).toEqual([2, 4, 1, 3]);
+    expect(ids("progress")).toEqual([3, 1, 4, 2]);
+    expect(ids("starred")).toEqual([2, 4, 1, 3]);
+    expect(l.map((m) => m.id)).toEqual([1, 2, 3, 4]); // 원본은 그대로
   });
 });
