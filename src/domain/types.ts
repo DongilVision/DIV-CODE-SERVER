@@ -175,3 +175,22 @@ export interface UrlRewrite {
   createdAt: string;
   updatedAt: string;
 }
+
+/** 메모카드 */
+export type MemoPriority = "S" | "A" | "B" | "C";
+export const MEMO_PRIORITIES: MemoPriority[] = ["S", "A", "B", "C"];
+
+export interface Memo {
+  id: number;
+  title: string;
+  content: string;
+  priority: MemoPriority;
+  starred: boolean;
+  /** 관련 프로젝트 (없으면 null) */
+  projectCode: string | null;
+  projectName: string | null;
+  /** 손으로 정한 순서 (작을수록 앞) */
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}

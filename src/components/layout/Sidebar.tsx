@@ -32,6 +32,7 @@ const NAV_GROUPS: { title: string; items: NavLink[] }[] = [
       { href: "/departments", label: "조직", icon: "departments" },
     ],
   },
+  { title: "도구", items: [{ href: "/memos", label: "메모카드", icon: "memos" }] },
   { title: "시스템", items: [{ href: "/settings", label: "설정", icon: "settings" }] },
 ];
 

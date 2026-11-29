@@ -13,6 +13,7 @@ export type NavIconName =
   | "users"
   | "departments"
   | "settings"
+  | "memos"
   | "systems"
   | "credentials"
   | "security";
@@ -76,6 +77,13 @@ export const NAV_ICON_PATHS: Record<NavIconName, ReactNode> = {
       <path d="M3.5 7h9.1M17.4 7h3.1M3.5 17h3.1M11.4 17h9.1" />
       <circle cx="15" cy="7" r="2.4" />
       <circle cx="9" cy="17" r="2.4" />
+    </>
+  ),
+  memos: (
+    <>
+      <path d="M5.5 3.5h13a2 2 0 0 1 2 2v9l-6 6h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" {...D} />
+      <path d="M5.5 3.5h13a2 2 0 0 1 2 2v9l-6 6h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
+      <path d="M14.5 20.5v-4a2 2 0 0 1 2-2h4M8 8.5h8M8 12h5" />
     </>
   ),
   systems: (

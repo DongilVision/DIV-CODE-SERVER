@@ -247,3 +247,36 @@ export const systemUpdateSchema = z.object({
     .transform((v) => (v === undefined ? undefined : v || null)),
 });
 export type SystemUpdateInput = z.infer<typeof systemUpdateSchema>;
+
+// ── 메모카드 ──
+const memoProject = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .nullable()
+  .transform((v) => (v ? v : null))
+  .refine((v) => v === null || /^P\d{5}$/.test(v), "프로젝트 코드 형식이 아닙니다. 예) P26042");
+const memoPriority = z.enum(["S", "A", "B", "C"], { message: "우선순위는 S · A · B · C 중 하나입니다." });
+
+export const memoCreateSchema = z.object({
+  title: z.string().trim().min(1, "제목을 입력하세요.").max(200),
+  content: z.string().max(5000, "내용은 5000자까지입니다.").default(""),
+  priority: memoPriority.default("B"),
+  starred: z.boolean().default(false),
+  projectCode: memoProject.default(null),
+});
+export type MemoCreateInput = z.infer<typeof memoCreateSchema>;
+
+export const memoUpdateSchema = z.object({
+  title: z.string().trim().min(1, "제목을 입력하세요.").max(200).optional(),
+  content: z.string().max(5000, "내용은 5000자까지입니다.").optional(),
+  priority: memoPriority.optional(),
+  starred: z.boolean().optional(),
+  projectCode: memoProject.optional(),
+});
+export type MemoUpdateInput = z.infer<typeof memoUpdateSchema>;
+
+/** 순서 바꾸기: 내 메모 id 를 원하는 순서대로 전부 */
+export const memoOrderSchema = z.object({
+  ids: z.array(z.number().int().positive()).max(5000),
+});
