@@ -2107,7 +2107,7 @@ a.system-tile--link:hover .system-tile__go {
 
 .memo-progress {
   flex: 1;
-  height: 6px;
+  height: 3px;
   border-radius: var(--radius-pill);
   background: var(--surface-3);
   overflow: hidden;
