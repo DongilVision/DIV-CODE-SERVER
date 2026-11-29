@@ -12,13 +12,14 @@ interface Row {
   starred: number;
   project_code: string | null;
   project_name: string | null;
+  progress: number;
   sort_order: number;
   created_at: string;
   updated_at: string;
 }
 
 const COLS =
-  "m.id, m.title, m.content, m.priority, m.starred, m.project_code, p.name AS project_name, m.sort_order, m.created_at, m.updated_at";
+  "m.id, m.title, m.content, m.priority, m.starred, m.project_code, p.name AS project_name, m.progress, m.sort_order, m.created_at, m.updated_at";
 const FROM = "memos m LEFT JOIN projects p ON p.code = m.project_code";
 
 const toMemo = (r: Row): Memo => ({
@@ -29,6 +30,7 @@ const toMemo = (r: Row): Memo => ({
   starred: Boolean(Number(r.starred)),
   projectCode: r.project_code,
   projectName: r.project_name,
+  progress: Number(r.progress),
   sortOrder: Number(r.sort_order),
   createdAt: r.created_at,
   updatedAt: r.updated_at,
@@ -65,8 +67,8 @@ export async function createMemo(empNo: string | null, input: MemoCreateInput): 
   const [m] = await query<{ first: number | null }>("SELECT MIN(sort_order) AS first FROM memos WHERE emp_no = ?", [emp]);
   const order = m?.first === null || m?.first === undefined ? 0 : Number(m.first) - 1;
   const res = await execute(
-    "INSERT INTO memos (emp_no, title, content, priority, starred, project_code, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    [emp, input.title, input.content, input.priority, input.starred ? 1 : 0, input.projectCode, order],
+    "INSERT INTO memos (emp_no, title, content, priority, starred, project_code, progress, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+    [emp, input.title, input.content, input.priority, input.starred ? 1 : 0, input.projectCode, input.progress, order],
   );
   return getMemo(emp, Number(res.insertId));
 }
@@ -82,6 +84,7 @@ export async function updateMemo(empNo: string | null, id: number, input: MemoUp
   if (input.priority !== undefined) (sets.push("priority = ?"), params.push(input.priority));
   if (input.starred !== undefined) (sets.push("starred = ?"), params.push(input.starred ? 1 : 0));
   if (input.projectCode !== undefined) (sets.push("project_code = ?"), params.push(input.projectCode));
+  if (input.progress !== undefined) (sets.push("progress = ?"), params.push(input.progress));
   if (sets.length) await execute(`UPDATE memos SET ${sets.join(", ")} WHERE id = ? AND emp_no = ?`, [...params, id, emp]);
   return getMemo(emp, id);
 }

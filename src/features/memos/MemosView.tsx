@@ -119,7 +119,7 @@ export function MemosView() {
                         .join(" ")}
                       draggable
                       tabIndex={0}
-                      aria-label={`${m.priority} ${m.title}${m.starred ? " (별표)" : ""}`}
+                      aria-label={`${m.priority} ${m.title}, 완료율 ${m.progress}%${m.starred ? " (별표)" : ""}`}
                       onDragStart={(e) => {
                         setDragId(m.id);
                         e.dataTransfer.effectAllowed = "move";
@@ -156,6 +156,12 @@ export function MemosView() {
                           <Star size={16} fill={m.starred ? "currentColor" : "none"} />
                         </button>
                       </header>
+                      <div className={`memo-card__progress${m.progress === 100 ? " is-done" : ""}`} title={`완료율 ${m.progress}%`}>
+                        <span className="memo-progress" aria-hidden>
+                          <span className="memo-progress__bar" style={{ width: `${m.progress}%` }} />
+                        </span>
+                        <span className="num">{m.progress}%</span>
+                      </div>
                       <p className="memo-card__body">{m.content || <span className="subtle">내용 없음</span>}</p>
                       {m.projectCode && (
                         <footer className="memo-card__foot" title={m.projectName ?? m.projectCode}>

@@ -256,6 +256,10 @@ const memoProject = z
   .nullable()
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || /^P\d{5}$/.test(v), "프로젝트 코드 형식이 아닙니다. 예) P26042");
+const memoProgress = z
+  .number()
+  .int()
+  .refine((v) => v >= 0 && v <= 100 && v % 20 === 0, "완료율은 0 ~ 100% 사이 20% 단위입니다.");
 const memoPriority = z.enum(["S", "A", "B", "C"], { message: "우선순위는 S · A · B · C 중 하나입니다." });
 
 export const memoCreateSchema = z.object({
@@ -264,6 +268,7 @@ export const memoCreateSchema = z.object({
   priority: memoPriority.default("B"),
   starred: z.boolean().default(false),
   projectCode: memoProject.default(null),
+  progress: memoProgress.default(0),
 });
 export type MemoCreateInput = z.infer<typeof memoCreateSchema>;
 
@@ -273,6 +278,7 @@ export const memoUpdateSchema = z.object({
   priority: memoPriority.optional(),
   starred: z.boolean().optional(),
   projectCode: memoProject.optional(),
+  progress: memoProgress.optional(),
 });
 export type MemoUpdateInput = z.infer<typeof memoUpdateSchema>;
 

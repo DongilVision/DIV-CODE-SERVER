@@ -2067,6 +2067,56 @@ a.system-tile--link:hover .system-tile__go {
   font-size: var(--fs-sm);
 }
 
+.memo-card__progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+.memo-card__progress .num {
+  flex: none;
+  min-width: 34px;
+  text-align: right;
+}
+
+.memo-card__progress.is-done {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.memo-progress {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.memo-progress__bar {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--memo-tone, var(--accent));
+  transition: width 0.2s;
+}
+
+.memo-card__progress.is-done .memo-progress__bar {
+  background: var(--success);
+}
+
+.memo-progress-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.memo-progress-field .memo-progress {
+  min-width: 80px;
+  --memo-tone: var(--accent);
+}
+
 .memo-card__body {
   flex: 1;
   min-height: 0;

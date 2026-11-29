@@ -9,7 +9,7 @@ import { SegmentedControl } from "@/components/form/SegmentedControl";
 import { useConfirm } from "@/components/overlay/ConfirmProvider";
 import { api } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
-import { MEMO_PRIORITIES, PROJECT_STATUS_LABEL, type Memo, type MemoPriority, type Project } from "@/domain/types";
+import { MEMO_PRIORITIES, MEMO_PROGRESS_STEPS, PROJECT_STATUS_LABEL, type Memo, type MemoPriority, type Project } from "@/domain/types";
 import { useApiAction } from "../useApiAction";
 
 interface Props {
@@ -21,7 +21,7 @@ interface Props {
   onDeleted: (id: number) => void;
 }
 
-const EMPTY = { title: "", content: "", priority: "B" as MemoPriority, starred: false, projectCode: "" };
+const EMPTY = { title: "", content: "", priority: "B" as MemoPriority, starred: false, projectCode: "", progress: 0 };
 
 /** 메모 상세 편집: 제목 · 우선순위 · 별표 · 프로젝트 · 내용 */
 export function MemoDialog({ open, memo, onClose, onSaved, onDeleted }: Props) {
@@ -34,7 +34,7 @@ export function MemoDialog({ open, memo, onClose, onSaved, onDeleted }: Props) {
     if (!open) return;
     setForm(
       memo
-        ? { title: memo.title, content: memo.content, priority: memo.priority, starred: memo.starred, projectCode: memo.projectCode ?? "" }
+        ? { title: memo.title, content: memo.content, priority: memo.priority, starred: memo.starred, projectCode: memo.projectCode ?? "", progress: memo.progress }
         : EMPTY,
     );
   }, [open, memo]);
@@ -123,6 +123,19 @@ export function MemoDialog({ open, memo, onClose, onSaved, onDeleted }: Props) {
             <Star size={18} fill={form.starred ? "currentColor" : "none"} />
             {form.starred ? "별표 있음" : "별표 없음"}
           </button>
+        </FieldShell>
+        <FieldShell label={`완료율 ${form.progress}%`} error={fieldErrors.progress} htmlFor="memo-progress" className="span-2">
+          <div className="memo-progress-field">
+            <SegmentedControl<string>
+              ariaLabel="완료율"
+              value={String(form.progress)}
+              options={MEMO_PROGRESS_STEPS.map((p) => ({ value: String(p), label: `${p}%` }))}
+              onChange={(v) => setForm((f) => ({ ...f, progress: Number(v) }))}
+            />
+            <span className="memo-progress" aria-hidden>
+              <span className="memo-progress__bar" style={{ width: `${form.progress}%` }} />
+            </span>
+          </div>
         </FieldShell>
         <SelectField
           label="프로젝트"

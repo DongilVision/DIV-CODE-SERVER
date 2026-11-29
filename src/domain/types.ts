@@ -179,6 +179,8 @@ export interface UrlRewrite {
 /** 메모카드 */
 export type MemoPriority = "S" | "A" | "B" | "C";
 export const MEMO_PRIORITIES: MemoPriority[] = ["S", "A", "B", "C"];
+/** 완료율 선택지 (20% 단위) */
+export const MEMO_PROGRESS_STEPS = [0, 20, 40, 60, 80, 100] as const;
 
 export interface Memo {
   id: number;
@@ -189,6 +191,8 @@ export interface Memo {
   /** 관련 프로젝트 (없으면 null) */
   projectCode: string | null;
   projectName: string | null;
+  /** 완료율 % (20 단위) */
+  progress: number;
   /** 손으로 정한 순서 (작을수록 앞) */
   sortOrder: number;
   createdAt: string;

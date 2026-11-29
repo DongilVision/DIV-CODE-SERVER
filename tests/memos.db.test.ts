@@ -54,6 +54,7 @@ describe.skipIf(!TEST_DB)("메모카드", () => {
     expect(linked).toMatchObject({ projectCode, projectName: "메모 시험 프로젝트", starred: true, priority: "A" });
     await expect(updateMemo("T7001", m.id, { projectCode: "P99999" })).rejects.toThrow("없습니다");
     expect((await updateMemo("T7001", m.id, { projectCode: null })).projectCode).toBeNull();
+    expect((await updateMemo("T7001", m.id, { progress: 80 })).progress).toBe(80);
   });
 
   it("지우면 목록에서 빠진다", async () => {
