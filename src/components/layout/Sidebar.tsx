@@ -15,7 +15,7 @@ interface NavLink {
   icon: NavIconName;
 }
 
-const NAV_GROUPS: { title: string; items: NavLink[] }[] = [
+const NAV_GROUPS: { title: string; items: NavLink[]; special?: boolean }[] = [
   {
     title: "마스터 데이터",
     items: [
@@ -32,7 +32,8 @@ const NAV_GROUPS: { title: string; items: NavLink[] }[] = [
       { href: "/departments", label: "조직", icon: "departments" },
     ],
   },
-  { title: "도구", items: [{ href: "/memos", label: "메모카드", icon: "memos" }] },
+  // 특수 메뉴: 정해진 사람만 (domain/special.ts, proxy 가 막는다)
+  { title: "특수 메뉴", special: true, items: [{ href: "/memos", label: "메모카드", icon: "memos" }] },
   { title: "시스템", items: [{ href: "/settings", label: "설정", icon: "settings" }] },
 ];
 
@@ -59,7 +60,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
         </div>
 
         <nav className="sidebar__nav">
-          {NAV_GROUPS.map((group) => (
+          {NAV_GROUPS.filter((g) => !g.special || me?.special).map((group) => (
             <div key={group.title} className="sidebar__group">
               <p className="sidebar__section">{group.title}</p>
               {group.items.map(({ href, label, icon }) => (

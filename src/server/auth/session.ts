@@ -6,6 +6,7 @@ import { AppError } from "@/lib/errors";
 import type { SessionUser, UserRole } from "@/domain/types";
 import { recordSsoEvent } from "./events";
 import { getAuthSettings } from "./settings";
+import { isSpecialUser } from "@/domain/special";
 
 /** 코드서버 세션 쿠키 (docs/심플SSO설계.txt 5-1) */
 export const SESSION_COOKIE = "cs_session";
@@ -58,6 +59,7 @@ function toSessionUser(r: UserRow, hash: string): SessionUser {
     deptCode: r.dept_code,
     role: r.role,
     isAdmin: r.role === "ADMIN" || envAdmins().has(r.emp_no),
+    special: isSpecialUser(r.emp_no),
     sessionRef: refOf(hash),
   };
 }

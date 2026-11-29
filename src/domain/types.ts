@@ -111,6 +111,8 @@ export interface SessionUser {
   role: UserRole;
   /** role 이 ADMIN 이거나 CODESERVER_ADMINS 에 있는 사번 */
   isAdmin: boolean;
+  /** 특수 메뉴를 보는 사람 (domain/special.ts) */
+  special: boolean;
   /** 세션 해시 앞 16자 (SSO 기록 · 토큰 sid) */
   sessionRef: string;
 }

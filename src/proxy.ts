@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getSessionUser, SESSION_COOKIE } from "@/server/auth/session";
 import { ACTOR_HEADER } from "@/server/auth/actor";
+import { SPECIAL_PATHS } from "@/domain/special";
 
 /**
  * 로그인 문지기 (docs/심플SSO설계.txt 5-4).
@@ -28,7 +29,13 @@ export async function proxy(req: NextRequest) {
     login.searchParams.set("next", path + req.nextUrl.search);
     return NextResponse.redirect(login);
   }
-  if (!user.isAdmin && !SELF.some((r) => r.test(path))) {
+  // 특수 메뉴 (메모카드 …) 는 정해진 사람만
+  if (SPECIAL_PATHS.some((r) => r.test(path))) {
+    if (!user.special) {
+      if (isApi) return NextResponse.json({ error: { code: "FORBIDDEN", message: "이 메뉴를 쓸 수 없습니다." } }, { status: 403 });
+      return NextResponse.redirect(new URL(user.isAdmin ? "/" : "/me", req.url));
+    }
+  } else if (!user.isAdmin && !SELF.some((r) => r.test(path))) {
     if (isApi) return NextResponse.json({ error: { code: "FORBIDDEN", message: "코드서버 관리자만 쓸 수 있습니다." } }, { status: 403 });
     return NextResponse.redirect(new URL("/me", req.url));
   }
