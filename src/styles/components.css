@@ -1932,13 +1932,24 @@ a.system-tile--link:hover .system-tile__go {
 }
 
 /* ---------- 메모카드 (4 x 3) ---------- */
+/* 메모카드 화면은 창을 꽉 채운다: 폭 제한을 풀고 아래 여백을 줄여, 카드 4열 x 3줄이 남은 자리를 나눠 가진다 */
+.content:has(> .memo-page) {
+  max-width: none;
+  padding-bottom: var(--space-5);
+}
+
+.memo-page {
+  height: calc(100dvh - var(--space-8) - var(--space-5));
+  min-height: 680px;
+}
+
 .memo-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: repeat(3, minmax(150px, 1fr));
+  grid-template-rows: repeat(3, minmax(180px, 1fr));
   gap: var(--space-4);
-  /* 한 화면에 12장: 머리 · 쪽 넘김 자리를 뺀 높이를 3줄로 나눈다 */
-  height: max(520px, calc(100dvh - 230px));
 }
 
 .memo-card {
@@ -2153,8 +2164,12 @@ a.system-tile--link:hover .system-tile__go {
   .memo-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: none;
-    grid-auto-rows: 180px;
+    grid-auto-rows: 200px;
+  }
+
+  .memo-page {
     height: auto;
+    min-height: 0;
   }
 }
 
