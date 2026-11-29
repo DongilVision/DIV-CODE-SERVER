@@ -39,3 +39,35 @@ export function sortMemos<T extends Sortable>(list: T[], sort: MemoSort): T[] {
     .sort((a, b) => key(a.m) - key(b.m) || a.i - b.i)
     .map((x) => x.m);
 }
+
+// ── 체크리스트: 내용 줄이 [] 로 시작하면 체크박스 ──
+//  []  ·  [ ]  → 안 한 일,  [x] · [X] · [v] · [V] → 한 일. 앞의 공백은 들여쓰기로 둔다
+const CHECK_RE = /^(\s*)\[( ?|[xXvV])\]\s?(.*)$/;
+
+export type MemoLine =
+  | { kind: "check"; line: number; checked: boolean; text: string; indent: string }
+  | { kind: "text"; line: number; text: string };
+
+export function parseMemoLines(content: string): MemoLine[] {
+  return content.split(/\r?\n/).map((raw, line) => {
+    const m = CHECK_RE.exec(raw);
+    if (!m) return { kind: "text", line, text: raw };
+    return { kind: "check", line, checked: m[2] !== "" && m[2] !== " ", text: m[3], indent: m[1] };
+  });
+}
+
+/** line 번째 체크박스를 뒤집은 새 내용. 체크하면 [x], 풀면 [] 로 쓴다. 체크박스 줄이 아니면 그대로 */
+export function toggleMemoCheck(content: string, line: number): string {
+  const lines = content.split(/\r?\n/);
+  const m = CHECK_RE.exec(lines[line] ?? "");
+  if (!m) return content;
+  const checked = m[2] !== "" && m[2] !== " ";
+  lines[line] = `${m[1]}${checked ? "[]" : "[x]"} ${m[3]}`.replace(/\s+$/, "");
+  return lines.join("\n");
+}
+
+/** 체크박스 개수와 한 개수 */
+export function memoCheckCount(content: string): { done: number; total: number } {
+  const checks = parseMemoLines(content).filter((l) => l.kind === "check");
+  return { done: checks.filter((l) => l.kind === "check" && l.checked).length, total: checks.length };
+}

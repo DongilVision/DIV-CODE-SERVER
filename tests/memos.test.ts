@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MEMO_PAGE_SIZE, moveItem, sortMemos } from "@/domain/memos";
+import { MEMO_PAGE_SIZE, memoCheckCount, moveItem, parseMemoLines, sortMemos, toggleMemoCheck } from "@/domain/memos";
 import { memoCreateSchema, memoUpdateSchema } from "@/domain/schemas";
 
 describe("메모카드", () => {
@@ -38,5 +38,24 @@ describe("메모카드", () => {
     expect(ids("progress")).toEqual([3, 1, 4, 2]);
     expect(ids("starred")).toEqual([2, 4, 1, 3]);
     expect(l.map((m) => m.id)).toEqual([1, 2, 3, 4]); // 원본은 그대로
+  });
+
+  it("체크리스트: [] 로 시작하는 줄은 체크박스, 누르면 [x] ↔ []", () => {
+    const c = "할 일\n[] 첫째\n[ ] 둘째\n[x] 셋째\n  [V] 들여쓴 것\n그냥 [ ] 글";
+    const lines = parseMemoLines(c);
+    expect(lines.map((l) => (l.kind === "check" ? `${l.checked ? "v" : "o"}:${l.text}` : `t:${l.text}`))).toEqual([
+      "t:할 일",
+      "o:첫째",
+      "o:둘째",
+      "v:셋째",
+      "v:들여쓴 것",
+      "t:그냥 [ ] 글",
+    ]);
+    expect(memoCheckCount(c)).toEqual({ done: 2, total: 4 });
+    expect(toggleMemoCheck(c, 1).split("\n")[1]).toBe("[x] 첫째");
+    expect(toggleMemoCheck(c, 3).split("\n")[3]).toBe("[] 셋째");
+    expect(toggleMemoCheck(c, 4).split("\n")[4]).toBe("  [] 들여쓴 것");
+    expect(toggleMemoCheck(c, 0)).toBe(c); // 글 줄은 그대로
+    expect(toggleMemoCheck("[]", 0)).toBe("[x]");
   });
 });

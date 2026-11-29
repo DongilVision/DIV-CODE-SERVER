@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useState, type DragEvent, type KeyboardEvent } from "react";
-import { ChevronLeft, ChevronRight, FolderKanban, GripVertical, Plus, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight, FolderKanban, GripVertical, Plus, SquareCheck, Star } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/form/Button";
 import { useFeedback } from "@/components/feedback/FeedbackProvider";
 import { api } from "@/lib/api-client";
 import { useResource } from "@/lib/use-resource";
 import type { Memo } from "@/domain/types";
-import { MEMO_PAGE_SIZE, MEMO_SORTS, moveItem, sortMemos, type MemoSort } from "@/domain/memos";
+import { MEMO_PAGE_SIZE, MEMO_SORTS, moveItem, sortMemos, toggleMemoCheck, memoCheckCount, type MemoSort } from "@/domain/memos";
+import { MemoBody } from "./MemoBody";
 import { SegmentedControl } from "@/components/form/SegmentedControl";
 
 const SORT_KEY = "cs.memos.sort";
@@ -72,6 +73,20 @@ export function MemosView() {
     } catch (e) {
       void reload();
       toast("error", "별표를 바꾸지 못했습니다", e instanceof Error ? e.message : undefined);
+    }
+  }
+
+  // 내용의 [] 줄 체크 (다른 칸은 건드리지 않고 내용만 고친다)
+  async function toggleCheck(m: Memo, line: number) {
+    const content = toggleMemoCheck(m.content, line);
+    if (content === m.content) return;
+    setData(memos.map((x) => (x.id === m.id ? { ...x, content } : x)));
+    try {
+      const saved = await api.patch<Memo>(`/api/memos/${m.id}`, { content });
+      setData((list) => (list ?? []).map((x) => (x.id === saved.id ? saved : x)));
+    } catch (e) {
+      void reload();
+      toast("error", "체크를 저장하지 못했습니다", e instanceof Error ? e.message : undefined);
     }
   }
 
@@ -187,9 +202,17 @@ export function MemosView() {
                         <span className="memo-progress" aria-hidden>
                           <span className="memo-progress__bar" style={{ width: `${m.progress}%` }} />
                         </span>
+                        {(() => {
+                          const c = memoCheckCount(m.content);
+                          return c.total > 0 ? (
+                            <span className={`memo-card__checks num${c.done === c.total ? " is-all" : ""}`} title={`체크 ${c.done} / ${c.total}`}>
+                              <SquareCheck size={12} aria-hidden /> {c.done}/{c.total}
+                            </span>
+                          ) : null;
+                        })()}
                         <span className="num">{m.progress}%</span>
                       </div>
-                      <p className="memo-card__body">{m.content || <span className="subtle">내용 없음</span>}</p>
+                      <MemoBody content={m.content} onToggle={(line) => void toggleCheck(m, line)} />
                       {m.projectCode && (
                         <footer className="memo-card__foot" title={m.projectName ?? m.projectCode}>
                           <FolderKanban size={13} aria-hidden />

@@ -2089,6 +2089,17 @@ a.system-tile--link:hover .system-tile__go {
   text-align: right;
 }
 
+.memo-card__checks {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.memo-card__checks.is-all {
+  color: var(--success);
+}
+
 .memo-card__progress.is-done {
   color: var(--success);
   font-weight: 700;
@@ -2137,6 +2148,61 @@ a.system-tile--link:hover .system-tile__go {
   overflow: hidden;
   /* 넘치는 내용은 아래에서 흐리게 */
   mask-image: linear-gradient(to bottom, #000 75%, transparent);
+}
+
+.memo-line {
+  display: block;
+  white-space: pre-wrap;
+}
+
+.memo-check {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 1px 0;
+  cursor: pointer;
+  white-space: normal;
+}
+
+.memo-check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.memo-check__box {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 0.2em;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: #fff;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.memo-check:hover .memo-check__box {
+  border-color: var(--accent);
+}
+
+.memo-check input:focus-visible + .memo-check__box {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.memo-check.is-done .memo-check__box {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.memo-check.is-done .memo-check__text {
+  color: var(--text-subtle);
+  text-decoration: line-through;
 }
 
 .memo-card__foot {
