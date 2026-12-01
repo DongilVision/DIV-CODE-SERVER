@@ -17,7 +17,7 @@ export function DashboardView() {
 
   return (
     <div className="page">
-      <PageHeader title="대시보드" description="코드서버가 발급한 마스터 데이터와 배포 버전을 한눈에 봅니다." />
+      <PageHeader title="대시보드" />
 
       {error ? (
         <ErrorState message={error.message} onRetry={reload} />
