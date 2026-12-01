@@ -1681,6 +1681,26 @@
 }
 
 /* ---------- 연동 시스템 ---------- */
+/* 윗줄 = SSO 연동 · 아랫줄 = 연동 전. 그룹마다 작은 제목을 달고 그리드는 그대로 쓴다 */
+.system-group__label {
+  padding: var(--space-4) var(--space-5) 0;
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.system-group + .system-group {
+  border-top: 1px dashed var(--border);
+}
+
+.system-group .system-grid {
+  padding-top: var(--space-2);
+}
+
+.system-group--rest .system-tile {
+  background: transparent;
+}
+
 .system-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

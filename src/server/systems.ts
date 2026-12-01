@@ -12,6 +12,7 @@ interface Row {
   applied_version: number | null;
   reported_at: string | null;
   redirect_uris: unknown;
+  db_ready: number;
 }
 
 /** 대시보드에서 앞에 놓는 시스템 (나머지는 등록 순) */
@@ -32,20 +33,24 @@ function homeUrlOf(redirectUris: unknown): string | null {
 /** 연동 시스템과 각 시스템이 마지막으로 적용한 데이터 버전 */
 export async function listSystems(): Promise<SystemReplica[]> {
   const rows = await query<Row>(
-    `SELECT s.client_id, s.name, s.status, s.redirect_uris, r.applied_version, r.reported_at
+    `SELECT s.client_id, s.name, s.status, s.redirect_uris, s.db_user IS NOT NULL AS db_ready, r.applied_version, r.reported_at
      FROM systems s LEFT JOIN replica_status r ON r.system_id = s.id
      ORDER BY s.id`,
   );
   const rank = (id: string) => (FIRST.includes(id) ? FIRST.indexOf(id) : FIRST.length);
   rows.sort((a, b) => rank(a.client_id) - rank(b.client_id)); // 안정 정렬: 같은 순위는 등록 순
-  return rows.map((r) => ({
-    clientId: r.client_id,
-    name: r.name,
-    status: r.status,
-    appliedVersion: r.applied_version === null ? null : Number(r.applied_version),
-    reportedAt: r.reported_at,
-    homeUrl: homeUrlOf(r.redirect_uris),
-  }));
+  return rows.map((r) => {
+    const homeUrl = homeUrlOf(r.redirect_uris);
+    return {
+      clientId: r.client_id,
+      name: r.name,
+      status: r.status,
+      appliedVersion: r.applied_version === null ? null : Number(r.applied_version),
+      reportedAt: r.reported_at,
+      homeUrl,
+      linked: homeUrl !== null && Number(r.db_ready) === 1,
+    };
+  });
 }
 
 /** 자식 시스템이 적용한 버전을 보고한다 (버전은 뒤로 가지 않는다) */

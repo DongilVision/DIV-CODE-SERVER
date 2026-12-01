@@ -74,6 +74,8 @@ export interface SystemReplica {
   reportedAt: string | null;
   /** 대시보드에서 누르면 갈 주소: 첫 번째 돌아갈 주소의 출처 (예: http://div.iptime.org:8080). 없으면 null */
   homeUrl: string | null;
+  /** SSO 로 실제 연동됨 = 돌아갈 주소가 있고 공유 DB 계정이 준비됨 — 대시보드 윗줄에 놓는다 */
+  linked: boolean;
 }
 
 export type UserStatus = "ACTIVE" | "DISABLED";
