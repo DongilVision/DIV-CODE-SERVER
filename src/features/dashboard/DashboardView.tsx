@@ -28,7 +28,6 @@ export function DashboardView() {
               <h2>
                 <Share2 size={17} /> 연동 시스템
               </h2>
-              <span className="muted">누르면 그 시스템으로 이동합니다. 코드서버에 로그인돼 있으면 암호 없이 들어갑니다.</span>
             </header>
             {/* 윗줄: SSO 로 연동된 시스템 (누르면 들어간다) · 아랫줄: 아직 연동 전인 나머지 */}
             {(["linked", "rest"] as const).map((group) => {
