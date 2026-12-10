@@ -286,3 +286,24 @@ export type MemoUpdateInput = z.infer<typeof memoUpdateSchema>;
 export const memoOrderSchema = z.object({
   ids: z.array(z.number().int().positive()).max(5000),
 });
+
+// ── 재물관리 ──
+const assetNo = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .min(1, "관리번호를 입력하세요.")
+  .max(20)
+  .regex(/^[A-Z0-9-]+$/, "관리번호는 영문 · 숫자 · - 만 씁니다. 예) DV66");
+
+export const assetCreateSchema = z.object({
+  assetNo,
+  name: z.string().trim().min(1, "품명을 입력하세요.").max(100),
+  managerEmpNo: optText(20),
+  serial: optText(100),
+  spec: optText(3000),
+});
+export type AssetCreateInput = z.infer<typeof assetCreateSchema>;
+
+export const assetUpdateSchema = assetCreateSchema.partial();
+export type AssetUpdateInput = z.infer<typeof assetUpdateSchema>;

@@ -23,6 +23,7 @@ const NAV_GROUPS: { title: string; items: NavLink[]; special?: boolean }[] = [
       { href: "/customers", label: "고객사", icon: "customers" },
       { href: "/projects", label: "프로젝트", icon: "projects" },
       { href: "/derived-codes", label: "파생 코드", icon: "derived" },
+      { href: "/assets", label: "재물관리", icon: "assets" },
     ],
   },
   {

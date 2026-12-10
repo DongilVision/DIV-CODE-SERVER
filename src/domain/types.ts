@@ -202,3 +202,16 @@ export interface Memo {
   createdAt: string;
   updatedAt: string;
 }
+
+/** 재물 (GET /api/assets) */
+export interface Asset {
+  id: number;
+  assetNo: string;
+  name: string;
+  managerEmpNo: string | null;
+  managerName: string | null;
+  serial: string | null;
+  spec: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

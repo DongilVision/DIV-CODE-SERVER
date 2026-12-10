@@ -14,6 +14,7 @@ export type NavIconName =
   | "departments"
   | "settings"
   | "memos"
+  | "assets"
   | "systems"
   | "credentials"
   | "security";
@@ -84,6 +85,13 @@ export const NAV_ICON_PATHS: Record<NavIconName, ReactNode> = {
       <path d="M5.5 3.5h13a2 2 0 0 1 2 2v9l-6 6h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" {...D} />
       <path d="M5.5 3.5h13a2 2 0 0 1 2 2v9l-6 6h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z" />
       <path d="M14.5 20.5v-4a2 2 0 0 1 2-2h4M8 8.5h8M8 12h5" />
+    </>
+  ),
+  assets: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="11" rx="2" {...D} />
+      <rect x="3.5" y="4.5" width="17" height="11" rx="2" />
+      <path d="M12 15.5v4M8 19.5h8" />
     </>
   ),
   systems: (
