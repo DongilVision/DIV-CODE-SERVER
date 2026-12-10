@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, Monitor, Pencil, Plus } from "lucide-react";
+import { Copy, Download, Monitor, Pencil, Plus } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { Button } from "@/components/form/Button";
 import { DataTable, type Column } from "@/components/data/DataTable";
@@ -64,9 +64,16 @@ export function AssetsView() {
         title="재물관리"
         description="회사 물품을 관리번호로 관리합니다. 관리자 · 시리얼(MAC) · 세부규격을 적어 둡니다."
         actions={
-          <Button variant="primary" icon={<Plus size={16} />} onClick={() => setDialog({ open: true, asset: null })}>
-            재물 등록
-          </Button>
+          <>
+            {/* 서버가 만든 .xlsx 를 바로 받는다 (전체 목록) */}
+            <a className="btn btn--secondary btn--md" href="/api/assets/export" download>
+              <Download size={16} />
+              엑셀 내보내기
+            </a>
+            <Button variant="primary" icon={<Plus size={16} />} onClick={() => setDialog({ open: true, asset: null })}>
+              재물 등록
+            </Button>
+          </>
         }
       />
 
