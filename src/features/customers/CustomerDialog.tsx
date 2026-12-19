@@ -52,7 +52,7 @@ export function CustomerDialog({ open, customer, onClose, onSaved }: Props) {
       onClose={onClose}
       icon={<Building2 size={20} />}
       title={editing ? "고객사 수정" : "고객사 등록"}
-      description={editing ? <>코드 <b className="mono">{customer!.code}</b> 는 바뀌지 않습니다.</> : "저장하면 고객사 코드(C + 5자리)가 자동으로 발급됩니다."}
+      description={editing ? <>코드 <b className="mono">{customer!.code}</b> 는 바뀌지 않습니다.</> : "저장하면 고객사 코드(C + 4자리)가 자동으로 발급됩니다."}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

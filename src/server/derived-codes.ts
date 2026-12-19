@@ -47,7 +47,7 @@ export async function getDerivedCode(code: string, conn?: PoolConnection): Promi
 }
 
 /**
- * 파생 코드(PYYSSS-TT)를 발급한다.
+ * 파생 코드(PYYSS-TT)를 발급한다.
  * suffix 를 주면 그 접미어로, 없으면 AA부터 비어 있는 첫 접미어로 발급한다.
  * 프로젝트 행을 잠가 같은 프로젝트의 동시 발급을 직렬화한다.
  */

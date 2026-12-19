@@ -1,5 +1,5 @@
 // URL 대치 (순수 함수). 공유기(NAT) 뒤에서 내부 주소와 외부 주소가 다를 때 쓴다.
-//  내부 http://192.168.0.10:3000/projects/P26042  ⇄  외부 https://code.dongilvision.com:8443/projects/P26042
+//  내부 http://192.168.0.10:3000/projects/P2642  ⇄  외부 https://code.dongilvision.com:8443/projects/P2642
 
 export interface UrlRewriteRule {
   internalBase: string;

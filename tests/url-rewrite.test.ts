@@ -18,8 +18,8 @@ describe("URL 대치", () => {
   });
 
   it("내부 → 외부, 경로·쿼리 유지", () => {
-    expect(rewriteUrl("http://192.168.0.10:3000/projects/P26042?tab=a", rules, "external")).toBe(
-      "https://code.dongilvision.com:8443/projects/P26042?tab=a",
+    expect(rewriteUrl("http://192.168.0.10:3000/projects/P2642?tab=a", rules, "external")).toBe(
+      "https://code.dongilvision.com:8443/projects/P2642?tab=a",
     );
     expect(rewriteUrl("http://192.168.0.10:3000", rules, "external")).toBe("https://code.dongilvision.com:8443");
   });

@@ -24,7 +24,7 @@ export function DerivedCodesView() {
         title="파생 코드"
         description={
           <>
-            모든 프로젝트의 파생 코드(<span className="mono">PYYSSS-TT</span>)입니다. 발급은 각 프로젝트 화면에서 합니다.
+            모든 프로젝트의 파생 코드(<span className="mono">PYYSS-TT</span>)입니다. 발급은 각 프로젝트 화면에서 합니다.
           </>
         }
       />

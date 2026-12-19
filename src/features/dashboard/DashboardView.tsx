@@ -52,7 +52,7 @@ export function DashboardView() {
             <StatCard tone="version" icon={<GitCommitHorizontal size={18} />} label="데이터 버전" value={data ? `v${data.dataVersion}` : null} sub="자식 시스템 복제 기준" />
             <StatCard tone="navy" icon={<Building2 size={18} />} label="고객사" value={data?.customers.total} sub={data && `활성 ${data.customers.active}`} href="/customers" />
             <StatCard tone="sky" icon={<FolderKanban size={18} />} label="프로젝트" value={data?.projects.total} sub={data && `진행 ${data.projects.active} · 계획 ${data.projects.planned}`} href="/projects" />
-            <StatCard tone="green" icon={<Tags size={18} />} label="파생 코드" value={data?.derivedCodes} sub="PYYSSS-TT" href="/derived-codes" />
+            <StatCard tone="green" icon={<Tags size={18} />} label="파생 코드" value={data?.derivedCodes} sub="PYYSS-TT" href="/derived-codes" />
           </section>
 
           <div className="dash-grid">
@@ -95,9 +95,9 @@ export function DashboardView() {
                 <h2>코드 규칙</h2>
               </header>
               <dl className="rule-list">
-                <Rule label="고객사" format="C + 5자리" example="C00123" />
-                <Rule label="프로젝트" format="P + 연도 2자리 + 3자리" example="P26042" />
-                <Rule label="파생 코드" format="프로젝트 코드 - 대문자 2자리" example="P26042-AB" />
+                <Rule label="고객사" format="C + 4자리" example="C0123" />
+                <Rule label="프로젝트" format="P + 연도 2자리 + 2자리" example="P2642" />
+                <Rule label="파생 코드" format="프로젝트 코드 - 대문자 2자리" example="P2642-AB" />
               </dl>
               <p className="muted rule-note">코드에는 의미를 담지 않으며, 종료해도 지우거나 재사용하지 않습니다.</p>
               <div className="quick-actions">

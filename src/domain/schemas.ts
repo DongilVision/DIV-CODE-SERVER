@@ -32,7 +32,7 @@ export const customerUpdateSchema = customerCreateSchema.partial().extend({
 
 export const projectCreateSchema = z
   .object({
-    customerCode: z.string().regex(/^C\d{5}$/, "고객사를 선택하세요."),
+    customerCode: z.string().regex(/^C\d{4}$/, "고객사를 선택하세요."),
     name: z.string().trim().min(1, "프로젝트명을 입력하세요.").max(200),
     year: z.number().int().min(2000).max(2099).optional(),
     pmEmpNo: optText(20),
@@ -255,7 +255,7 @@ const memoProject = z
   .toUpperCase()
   .nullable()
   .transform((v) => (v ? v : null))
-  .refine((v) => v === null || /^P\d{5}$/.test(v), "프로젝트 코드 형식이 아닙니다. 예) P26042");
+  .refine((v) => v === null || /^P\d{4}$/.test(v), "프로젝트 코드 형식이 아닙니다. 예) P2642");
 const memoProgress = z
   .number()
   .int()

@@ -48,7 +48,7 @@ export async function getCustomer(code: string, conn?: PoolConnection): Promise<
   return toCustomer(row);
 }
 
-/** 고객사 코드(C + 5자리)를 발급하고 고객사를 등록한다 */
+/** 고객사 코드(C + 4자리)를 발급하고 고객사를 등록한다 */
 export async function createCustomer(input: CustomerCreateInput, actor: string | null = null): Promise<Customer> {
   return withTransaction(async (conn) => {
     const seq = await reserveNext(conn, "CUSTOMER", CUSTOMER_SEQ_MAX, () => new CodeRuleError("고객사 코드가 모두 소진되었습니다."));

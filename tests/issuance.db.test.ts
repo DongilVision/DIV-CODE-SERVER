@@ -35,15 +35,15 @@ describe.skipIf(!hasDb)("코드 발급 (MySQL)", () => {
   it("고객사 → 프로젝트 → 파생 코드를 형식대로 발급하고 변경 이력을 남긴다", async () => {
     const before = await currentVersion();
     const c = await createCustomer(C({ name: "테스트 고객사" }));
-    expect(c.code).toMatch(/^C\d{5}$/);
+    expect(c.code).toMatch(/^C\d{4}$/);
 
     const p = await createProject(P({ customerCode: c.code, name: "테스트 프로젝트", year: YEAR }));
-    expect(p.code).toBe("P99001");
+    expect(p.code).toBe("P9901");
 
     const d1 = await createDerivedCode(p.code, D({ name: "첫째" }));
     const d2 = await createDerivedCode(p.code, D({ name: "지정", suffix: "ZZ" }));
     const d3 = await createDerivedCode(p.code, D({ name: "둘째" }));
-    expect([d1.code, d2.code, d3.code]).toEqual(["P99001-AA", "P99001-ZZ", "P99001-AB"]);
+    expect([d1.code, d2.code, d3.code]).toEqual(["P9901-AA", "P9901-ZZ", "P9901-AB"]);
     await expect(createDerivedCode(p.code, D({ name: "중복", suffix: "ZZ" }))).rejects.toThrow("이미 발급된");
 
     // 다른 테스트 파일이 동시에 변경을 만들 수 있으므로 이 테스트가 만든 코드만 본다
@@ -51,10 +51,10 @@ describe.skipIf(!hasDb)("코드 발급 (MySQL)", () => {
     const events = (await listChangesSince(before)).filter((e) => mine.has(e.entityCode));
     expect(events.map((e) => `${e.entityType}:${e.entityCode}`)).toEqual([
       `CUSTOMER:${c.code}`,
-      "PROJECT:P99001",
-      "DERIVED_CODE:P99001-AA",
-      "DERIVED_CODE:P99001-ZZ",
-      "DERIVED_CODE:P99001-AB",
+      "PROJECT:P9901",
+      "DERIVED_CODE:P9901-AA",
+      "DERIVED_CODE:P9901-ZZ",
+      "DERIVED_CODE:P9901-AB",
     ]);
 
     await updateCustomer(c.code, { status: "CLOSED" });

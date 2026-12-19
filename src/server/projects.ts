@@ -57,7 +57,7 @@ export async function getProject(code: string, conn?: PoolConnection): Promise<P
   return toProject(row);
 }
 
-/** 프로젝트 코드(PYYSSS)를 연도별 일련번호로 발급하고 프로젝트를 등록한다 */
+/** 프로젝트 코드(PYYSS)를 연도별 일련번호로 발급하고 프로젝트를 등록한다 */
 export async function createProject(input: ProjectCreateInput, actor: string | null = null): Promise<Project> {
   const year = input.year ?? currentYearKST();
   const yy = yearToYY(year);

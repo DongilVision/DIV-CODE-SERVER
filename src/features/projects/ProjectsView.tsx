@@ -32,7 +32,7 @@ export function ProjectsView({ customerCode }: { customerCode?: string }) {
         title="프로젝트"
         description={
           <>
-            프로젝트 코드는 <span className="mono">PYYSSS</span> 형식으로 연도별 일련번호가 붙습니다. 행을 누르면 파생 코드를 관리할 수 있습니다.
+            프로젝트 코드는 <span className="mono">PYYSS</span> 형식으로 연도별 일련번호가 붙습니다. 행을 누르면 파생 코드를 관리할 수 있습니다.
           </>
         }
         actions={

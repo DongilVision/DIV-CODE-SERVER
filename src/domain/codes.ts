@@ -1,15 +1,15 @@
 // 코드 형식 규칙(순수 함수). 서버와 화면이 함께 쓴다.
-//  고객사   : C + 5자리 일련번호        예) C00123
-//  프로젝트 : P + 연도 2자리 + 3자리     예) P26042
-//  파생 코드: 프로젝트 코드 + "-" + 대문자 2자리  예) P26042-AB
+//  고객사   : C + 4자리 일련번호        예) C0123  (2026-12-19 5자리 → 4자리)
+//  프로젝트 : P + 연도 2자리 + 2자리     예) P2642  (2026-12-19 3자리 → 2자리)
+//  파생 코드: 프로젝트 코드 + "-" + 대문자 2자리  예) P2642-AB
 
-export const CUSTOMER_CODE_RE = /^C\d{5}$/;
-export const PROJECT_CODE_RE = /^P\d{5}$/;
-export const DERIVED_CODE_RE = /^(P\d{5})-([A-Z]{2})$/;
+export const CUSTOMER_CODE_RE = /^C\d{4}$/;
+export const PROJECT_CODE_RE = /^P\d{4}$/;
+export const DERIVED_CODE_RE = /^(P\d{4})-([A-Z]{2})$/;
 export const SUFFIX_RE = /^[A-Z]{2}$/;
 
-export const CUSTOMER_SEQ_MAX = 99_999;
-export const PROJECT_SEQ_MAX = 999;
+export const CUSTOMER_SEQ_MAX = 9_999;
+export const PROJECT_SEQ_MAX = 99;
 export const SUFFIX_COUNT = 26 * 26; // AA..ZZ = 676
 
 export class CodeRuleError extends Error {
@@ -23,7 +23,7 @@ export function formatCustomerCode(seq: number): string {
   if (!Number.isInteger(seq) || seq < 1 || seq > CUSTOMER_SEQ_MAX) {
     throw new CodeRuleError(`고객사 일련번호는 1~${CUSTOMER_SEQ_MAX} 범위여야 합니다.`);
   }
-  return `C${String(seq).padStart(5, "0")}`;
+  return `C${String(seq).padStart(4, "0")}`;
 }
 
 /** 연도(4자리 또는 2자리)를 2자리 문자열로 */
@@ -37,7 +37,7 @@ export function formatProjectCode(year: number, seq: number): string {
   if (!Number.isInteger(seq) || seq < 1 || seq > PROJECT_SEQ_MAX) {
     throw new CodeRuleError(`프로젝트 일련번호는 연도별 1~${PROJECT_SEQ_MAX} 범위입니다.`);
   }
-  return `P${yearToYY(year)}${String(seq).padStart(3, "0")}`;
+  return `P${yearToYY(year)}${String(seq).padStart(2, "0")}`;
 }
 
 export function parseProjectCode(code: string): { yy: string; seq: number } | null {
@@ -71,7 +71,7 @@ export function nextFreeSuffix(used: Iterable<string>): string {
 }
 
 export function formatDerivedCode(projectCode: string, suffix: string): string {
-  if (!PROJECT_CODE_RE.test(projectCode)) throw new CodeRuleError("프로젝트 코드 형식(PYYSSS)이 아닙니다.");
+  if (!PROJECT_CODE_RE.test(projectCode)) throw new CodeRuleError("프로젝트 코드 형식(PYYSS)이 아닙니다.");
   if (!SUFFIX_RE.test(suffix)) throw new CodeRuleError("파생 접미어는 대문자 알파벳 2자리여야 합니다.");
   return `${projectCode}-${suffix}`;
 }

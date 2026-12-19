@@ -13,35 +13,36 @@ import {
 } from "@/domain/codes";
 
 describe("고객사 코드", () => {
-  it("C + 5자리", () => {
-    expect(formatCustomerCode(1)).toBe("C00001");
-    expect(formatCustomerCode(123)).toBe("C00123");
-    expect(formatCustomerCode(99999)).toBe("C99999");
+  it("C + 4자리", () => {
+    expect(formatCustomerCode(1)).toBe("C0001");
+    expect(formatCustomerCode(123)).toBe("C0123");
+    expect(formatCustomerCode(9999)).toBe("C9999");
   });
   it("범위를 벗어나면 오류", () => {
     expect(() => formatCustomerCode(0)).toThrow(CodeRuleError);
-    expect(() => formatCustomerCode(100000)).toThrow(CodeRuleError);
+    expect(() => formatCustomerCode(10000)).toThrow(CodeRuleError);
   });
 });
 
-describe("프로젝트 코드 PYYSSS", () => {
+describe("프로젝트 코드 PYYSS", () => {
   it("연도 2자리 + 일련번호 3자리", () => {
-    expect(formatProjectCode(2026, 42)).toBe("P26042");
-    expect(formatProjectCode(2030, 1)).toBe("P30001");
-    expect(formatProjectCode(2009, 999)).toBe("P09999");
+    expect(formatProjectCode(2026, 42)).toBe("P2642");
+    expect(formatProjectCode(2030, 1)).toBe("P3001");
+    expect(formatProjectCode(2009, 99)).toBe("P0999");
   });
   it("연도별 999개를 넘으면 오류", () => {
-    expect(() => formatProjectCode(2026, 1000)).toThrow(CodeRuleError);
+    expect(() => formatProjectCode(2026, 100)).toThrow(CodeRuleError);
     expect(() => formatProjectCode(2026, 0)).toThrow(CodeRuleError);
   });
   it("파싱", () => {
-    expect(parseProjectCode("P26042")).toEqual({ yy: "26", seq: 42 });
-    expect(parseProjectCode("P2604")).toBeNull();
-    expect(parseProjectCode("p26042")).toBeNull();
+    expect(parseProjectCode("P2642")).toEqual({ yy: "26", seq: 42 });
+    expect(parseProjectCode("P26042")).toBeNull();
+    expect(parseProjectCode("P264")).toBeNull();
+    expect(parseProjectCode("p2642")).toBeNull();
   });
 });
 
-describe("파생 코드 PYYSSS-TT", () => {
+describe("파생 코드 PYYSS-TT", () => {
   it("접미어 순서 AA..ZZ", () => {
     expect(indexToSuffix(0)).toBe("AA");
     expect(indexToSuffix(1)).toBe("AB");
@@ -57,11 +58,11 @@ describe("파생 코드 PYYSSS-TT", () => {
     expect(() => nextFreeSuffix(all)).toThrow(CodeRuleError);
   });
   it("형식과 파싱", () => {
-    expect(formatDerivedCode("P26042", "AB")).toBe("P26042-AB");
-    expect(() => formatDerivedCode("P26042", "ab")).toThrow(CodeRuleError);
-    expect(() => formatDerivedCode("C00001", "AB")).toThrow(CodeRuleError);
-    expect(parseDerivedCode("P26042-AB")).toEqual({ projectCode: "P26042", suffix: "AB" });
-    expect(parseDerivedCode("P26042-A1")).toBeNull();
+    expect(formatDerivedCode("P2642", "AB")).toBe("P2642-AB");
+    expect(() => formatDerivedCode("P2642", "ab")).toThrow(CodeRuleError);
+    expect(() => formatDerivedCode("C0001", "AB")).toThrow(CodeRuleError);
+    expect(parseDerivedCode("P2642-AB")).toEqual({ projectCode: "P2642", suffix: "AB" });
+    expect(parseDerivedCode("P2642-A1")).toBeNull();
   });
 });
 

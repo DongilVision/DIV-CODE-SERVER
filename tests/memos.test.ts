@@ -18,7 +18,7 @@ describe("메모카드", () => {
     expect(memoUpdateSchema.parse({ progress: 60 }).progress).toBe(60);
     expect(() => memoUpdateSchema.parse({ progress: 50 })).toThrow("20% 단위");
     expect(() => memoUpdateSchema.parse({ progress: 120 })).toThrow("20% 단위");
-    expect(memoUpdateSchema.parse({ projectCode: "p26042" }).projectCode).toBe("P26042");
+    expect(memoUpdateSchema.parse({ projectCode: "p2642" }).projectCode).toBe("P2642");
     expect(memoUpdateSchema.parse({ projectCode: "" }).projectCode).toBeNull();
     expect(() => memoUpdateSchema.parse({ projectCode: "X1" })).toThrow("프로젝트 코드");
     expect(() => memoCreateSchema.parse({ title: "x", priority: "D" })).toThrow("S · A · B · C");

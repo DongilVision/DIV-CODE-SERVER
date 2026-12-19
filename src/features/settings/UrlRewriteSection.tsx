@@ -151,7 +151,7 @@ export function UrlRewriteSection() {
             <input
               value={testUrl}
               onChange={(e) => setTestUrl(e.target.value)}
-              placeholder={direction === "external" ? "http://192.168.0.10:3000/projects/P26042" : "https://code.dongilvision.com:8443/login"}
+              placeholder={direction === "external" ? "http://192.168.0.10:3000/projects/P2642" : "https://code.dongilvision.com:8443/login"}
               aria-label="변환할 주소"
               inputMode="url"
             />
