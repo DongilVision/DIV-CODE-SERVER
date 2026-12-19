@@ -208,6 +208,8 @@ export interface Asset {
   id: number;
   assetNo: string;
   name: string;
+  /** 용도 (예: 사무용) */
+  purpose: string | null;
   managerEmpNo: string | null;
   managerName: string | null;
   serial: string | null;

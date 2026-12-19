@@ -299,6 +299,7 @@ const assetNo = z
 export const assetCreateSchema = z.object({
   assetNo,
   name: z.string().trim().min(1, "품명을 입력하세요.").max(100),
+  purpose: optText(100),
   managerEmpNo: optText(20),
   serial: optText(100),
   spec: optText(3000),

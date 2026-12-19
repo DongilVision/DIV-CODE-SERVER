@@ -28,6 +28,7 @@ export function AssetsView() {
     () => [
       { key: "assetNo", header: "관리번호", width: "130px", value: (r) => r.assetNo, render: (r) => <b className="mono">{r.assetNo}</b>, filter: "text" },
       { key: "name", header: "품명", width: "180px", value: (r) => r.name, render: (r) => <b className="cell-strong">{r.name}</b>, filter: "select", groupable: true },
+      { key: "purpose", header: "용도", width: "120px", value: (r) => r.purpose, label: (v) => (v ? String(v) : "미지정"), render: (r) => r.purpose ?? <span className="muted">-</span>, filter: "select", groupable: true },
       {
         key: "manager",
         header: "관리자",
@@ -62,7 +63,7 @@ export function AssetsView() {
     <div className="page">
       <PageHeader
         title="재물관리"
-        description="회사 물품을 관리번호로 관리합니다. 관리자 · 시리얼(MAC) · 세부규격을 적어 둡니다."
+        description="회사 물품을 관리번호로 관리합니다. 용도 · 관리자 · 시리얼(MAC) · 세부규격을 적어 둡니다."
         actions={
           <>
             {/* 서버가 만든 .xlsx 를 바로 받는다 (전체 목록) */}
@@ -86,7 +87,7 @@ export function AssetsView() {
           loading={loading && !data}
           rowKey={(r) => String(r.id)}
           initialSort={{ key: "assetNo", dir: "asc" }}
-          searchPlaceholder="관리번호, 품명, 관리자, 시리얼, 규격 검색"
+          searchPlaceholder="관리번호, 품명, 용도, 관리자, 시리얼, 규격 검색"
           onRowClick={(r) => setDialog({ open: true, asset: r })}
           rowMenuTitle={(r) => `${r.assetNo} · ${r.name}`}
           rowMenu={(r) => [

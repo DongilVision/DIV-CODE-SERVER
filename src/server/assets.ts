@@ -8,6 +8,7 @@ interface AssetRow {
   id: number;
   asset_no: string;
   name: string;
+  purpose: string | null;
   manager_emp_no: string | null;
   manager_name: string | null;
   serial: string | null;
@@ -24,6 +25,7 @@ const toAsset = (r: AssetRow): Asset => ({
   id: Number(r.id),
   assetNo: r.asset_no,
   name: r.name,
+  purpose: r.purpose,
   managerEmpNo: r.manager_emp_no,
   managerName: r.manager_name,
   serial: r.serial,
@@ -60,8 +62,8 @@ export async function createAsset(input: AssetCreateInput): Promise<Asset> {
   await checkManager(input.managerEmpNo);
   try {
     const r = await execute(
-      "INSERT INTO assets (asset_no, name, manager_emp_no, serial, spec) VALUES (?, ?, ?, ?, ?)",
-      [input.assetNo, input.name, input.managerEmpNo ?? null, input.serial ?? null, input.spec ?? null],
+      "INSERT INTO assets (asset_no, name, purpose, manager_emp_no, serial, spec) VALUES (?, ?, ?, ?, ?, ?)",
+      [input.assetNo, input.name, input.purpose ?? null, input.managerEmpNo ?? null, input.serial ?? null, input.spec ?? null],
     );
     return await getAsset(Number(r.insertId));
   } catch (e) {
@@ -75,6 +77,7 @@ export async function updateAsset(id: number, input: AssetUpdateInput): Promise<
   const fields: Record<string, unknown> = {
     asset_no: input.assetNo,
     name: input.name,
+    purpose: input.purpose,
     manager_emp_no: input.managerEmpNo,
     serial: input.serial,
     spec: input.spec,

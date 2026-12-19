@@ -20,9 +20,9 @@ interface Props {
   onDeleted: (a: Asset) => void;
 }
 
-const EMPTY = { assetNo: "", name: "", managerEmpNo: "", serial: "", spec: "" };
+const EMPTY = { assetNo: "", name: "", purpose: "", managerEmpNo: "", serial: "", spec: "" };
 
-/** 재물 등록 · 수정: 관리번호 · 품명 · 관리자 · 시리얼(MAC) · 세부규격 */
+/** 재물 등록 · 수정: 관리번호 · 품명 · 용도 · 관리자 · 시리얼(MAC) · 세부규격 */
 export function AssetDialog({ open, asset, onClose, onSaved, onDeleted }: Props) {
   const [form, setForm] = useState(EMPTY);
   const { run, pending, fieldErrors } = useApiAction();
@@ -34,7 +34,7 @@ export function AssetDialog({ open, asset, onClose, onSaved, onDeleted }: Props)
     if (!open) return;
     setForm(
       asset
-        ? { assetNo: asset.assetNo, name: asset.name, managerEmpNo: asset.managerEmpNo ?? "", serial: asset.serial ?? "", spec: asset.spec ?? "" }
+        ? { assetNo: asset.assetNo, name: asset.name, purpose: asset.purpose ?? "", managerEmpNo: asset.managerEmpNo ?? "", serial: asset.serial ?? "", spec: asset.spec ?? "" }
         : EMPTY,
     );
   }, [open, asset]);
@@ -91,6 +91,12 @@ export function AssetDialog({ open, asset, onClose, onSaved, onDeleted }: Props)
       <form id="asset-form" className="form-grid" onSubmit={submit}>
         <TextField label="관리번호" required value={form.assetNo} onChange={set("assetNo")} error={fieldErrors.assetNo} maxLength={20} placeholder="예) DV66" className="mono" data-autofocus />
         <TextField label="품명" required value={form.name} onChange={set("name")} error={fieldErrors.name} maxLength={100} placeholder="예) PC" />
+        <TextField label="용도" value={form.purpose} onChange={set("purpose")} error={fieldErrors.purpose} maxLength={100} placeholder="예) 사무용" list="asset-purposes" />
+        <datalist id="asset-purposes">
+          {["사무용", "개발용", "시험용", "생산용", "예비"].map((v) => (
+            <option key={v} value={v} />
+          ))}
+        </datalist>
         <SelectField
           label="관리자"
           value={form.managerEmpNo}

@@ -11,6 +11,7 @@ export async function assetsWorkbook(assets: Asset[]): Promise<Buffer> {
   ws.columns = [
     { header: "관리번호", key: "assetNo", width: 14 },
     { header: "품명", key: "name", width: 20 },
+    { header: "용도", key: "purpose", width: 14 },
     { header: "관리자", key: "managerName", width: 12 },
     { header: "관리자 사번", key: "managerEmpNo", width: 12 },
     { header: "시리얼 (MAC)", key: "serial", width: 24 },
@@ -23,6 +24,7 @@ export async function assetsWorkbook(assets: Asset[]): Promise<Buffer> {
     ws.addRow({
       assetNo: a.assetNo,
       name: a.name,
+      purpose: a.purpose ?? "",
       managerName: a.managerName ?? "",
       managerEmpNo: a.managerEmpNo ?? "",
       serial: a.serial ?? "",
